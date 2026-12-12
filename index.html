@@ -63,6 +63,7 @@
   .formgrid label{font-size:12px;color:#8A8CA3;display:block;margin-bottom:2px}
   .hidden{display:none}
   .authbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8A8CA3;margin-bottom:10px}
+  .linkbtn{background:none;border:none;color:#AAA3C9;font-size:12px;cursor:pointer;padding:6px 0 0;text-decoration:underline;font-family:inherit}
 </style>
 </head>
 <body>
@@ -73,7 +74,7 @@
 
   <!-- ログイン画面（Supabase設定時のみ表示） -->
   <div id="viewAuth" class="hidden">
-    <div class="card">
+    <div class="card" id="authCard">
       <p class="label">ログイン</p>
       <label style="font-size:12px;color:#8A8CA3">メールアドレス</label>
       <input type="email" id="authEmail" autocomplete="email">
@@ -83,7 +84,19 @@
         <button class="main" id="authSignIn">ログイン</button>
         <button class="ghost" id="authSignUp">新規登録</button>
       </div>
+      <button type="button" class="linkbtn" id="authForgot">パスワードを忘れた</button>
       <p class="note" id="authMsg" style="margin-top:8px"></p>
+    </div>
+
+    <!-- パスワード再設定フォーム（再設定メールのリンクから開いた時のみ表示） -->
+    <div class="card hidden" id="recoveryCard">
+      <p class="label">新しいパスワードを設定</p>
+      <label style="font-size:12px;color:#8A8CA3">新しいパスワード</label>
+      <input type="password" id="newPass" autocomplete="new-password">
+      <div style="display:flex;gap:6px">
+        <button class="main" id="btnSetPass">設定する</button>
+      </div>
+      <p class="note" id="recMsg" style="margin-top:8px"></p>
     </div>
   </div>
 
@@ -306,16 +319,28 @@ async function persistReplaceAll(){
 async function persistSettings(){ if(MODE === 'local') saveLocal(); else await remoteSaveSettings(); }
 
 /* ---------- 認証（remote のみ） ---------- */
+let recoveryMode = false;
+function enterRecovery(){
+  recoveryMode = true;
+  $('viewAuth').classList.remove('hidden');
+  $('viewApp').classList.add('hidden');
+  $('authCard').classList.add('hidden');
+  $('recoveryCard').classList.remove('hidden');
+}
 async function initAuth(){
   const sess = await sb.auth.getSession();
   sbUser = sess.data.session ? sess.data.session.user : null;
-  sb.auth.onAuthStateChange(async (_ev, session) => {
+  sb.auth.onAuthStateChange(async (ev, session) => {
     sbUser = session ? session.user : null;
+    if(ev === 'PASSWORD_RECOVERY'){ enterRecovery(); return; }
+    if(recoveryMode) return;
     await boot();
   });
+  if(location.hash.indexOf('type=recovery') >= 0) enterRecovery();
   await boot();
 }
 async function boot(){
+  if(recoveryMode){ enterRecovery(); return; }
   if(MODE === 'remote'){
     if(!sbUser){ $('viewAuth').classList.remove('hidden'); $('viewApp').classList.add('hidden'); return; }
     $('viewAuth').classList.add('hidden'); $('viewApp').classList.remove('hidden');
@@ -337,6 +362,30 @@ if(MODE === 'remote'){
     $('authMsg').textContent = r.error ? ('登録できませんでした: ' + r.error.message) : '登録しました。確認メールが届いた場合はメール内のリンクを開いてください。';
   };
   $('authSignOut').onclick = async () => { await sb.auth.signOut(); };
+  $('authForgot').onclick = async () => {
+    const email = $('authEmail').value.trim();
+    if(!email){ $('authMsg').textContent = 'メールアドレスを入力してください。'; return; }
+    const r = await sb.auth.resetPasswordForEmail(email, { redirectTo: 'https://rio-atelier.github.io/ledger/' });
+    $('authMsg').textContent = r.error ? ('送信できませんでした: ' + r.error.message) : '再設定メールを送りました。メール内のリンクから新しいパスワードを設定してください。';
+  };
+  $('btnSetPass').onclick = async () => {
+    const pw = $('newPass').value;
+    if(!pw){ $('recMsg').textContent = '新しいパスワードを入力してください。'; return; }
+    const r = await sb.auth.updateUser({ password: pw });
+    if(r.error){ $('recMsg').textContent = '変更できませんでした: ' + r.error.message; return; }
+    $('recMsg').textContent = 'パスワードを変更しました';
+    $('btnSetPass').disabled = true;
+    setTimeout(async () => {
+      recoveryMode = false;
+      $('recoveryCard').classList.add('hidden');
+      $('authCard').classList.remove('hidden');
+      $('btnSetPass').disabled = false;
+      $('newPass').value = '';
+      const sess = await sb.auth.getSession();
+      sbUser = sess.data.session ? sess.data.session.user : sbUser;
+      await boot();
+    }, 1500);
+  };
 }
 
 /* ---------- 画面切り替え ---------- */
