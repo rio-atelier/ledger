@@ -563,8 +563,9 @@ function parseChat(text){
   else if(/昨日/.test(text)){ now.setDate(now.getDate()-1); date = fmtDate(now); }
   let category = 'その他', matched = false;
   for(const [re,c] of KEYWORDS){ if(re.test(text)){ category = c; matched = true; break; } }
-  const memo = text.replace(/(\d[\d,]*)\s*円/,'').replace(/昨日|一昨日|今日/g,'').replace(/で買った|買った|で/g,' ').trim() || text;
-  return { date:date, kind:'expense', amount:amount, category:category, payment:'card', memo:memo, matched:matched };
+  const payment = /現金|PayPay|ペイペイ|電子マネー|楽天ペイ|Suica|ICカード/.test(text) ? 'other' : 'card';
+  const memo = text.replace(/(\d[\d,]*)\s*円/,'').replace(/昨日|一昨日|今日/g,'').replace(/現金で払った|現金|で買った|買った|払った|で/g,' ').trim() || text;
+  return { date:date, kind:'expense', amount:amount, category:category, payment:payment, memo:memo, matched:matched };
 }
 function showRuleConfirm(text){
   pending = parseChat(text);
