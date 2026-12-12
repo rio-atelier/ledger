@@ -1,3 +1,5 @@
+
+//TriggerGitHubEdgeFunctionsdeploy
 // ============================================================
 // ai-parse — 家計簿アプリの AI 入力読み取り用 Edge Function
 //
