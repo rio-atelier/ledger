@@ -1,1 +1,1 @@
-{"background_color":"#F8F7FB","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"icon.svg","type":"image/svg+xml"}],"name":"家計簿","short_name":"家計簿","start_url":"./index.html","theme_color":"#F8F7FB"}
+{"name": "家計簿", "short_name": "家計簿", "start_url": "./index.html", "display": "standalone", "background_color": "#F8F7FB", "theme_color": "#F8F7FB", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
