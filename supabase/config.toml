@@ -1,1 +1,4 @@
-# placeholder - will be replaced by the provided config.toml upload
+project_id = "nemu-ledger"
+
+[functions.ai-parse]
+verify_jwt = true
