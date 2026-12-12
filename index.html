@@ -43,6 +43,19 @@
   button.ghost{padding:8px 12px;background:#fff;border:1px solid #CFCBE2;color:#62647C;border-radius:4px;font-size:13px;cursor:pointer}
   .confirm{display:none;margin-top:10px;background:#F8F7FB;border:1px solid #DDD9EC;border-radius:4px;padding:10px;font-size:13px;line-height:1.7}
   .confirm.show{display:block}
+  .imgprev{display:none;margin-top:8px;align-items:center;gap:8px}
+  .imgprev.show{display:flex}
+  .imgprev img{width:56px;height:56px;object-fit:cover;border-radius:4px;border:1px solid #DDD9EC}
+  .prop{border:1px solid #ECEAF4;border-radius:4px;padding:8px;margin-bottom:8px;background:#fff}
+  .prop .prow{display:flex;gap:6px;margin-bottom:6px}
+  .prop .prow:last-child{margin-bottom:0}
+  .prop input,.prop select{margin-bottom:0;padding:7px;font-size:13px}
+  .prop .pdate{flex:0 0 128px}
+  .prop .pamt{flex:0 0 92px}
+  .prop .pdel{flex:0 0 auto;padding:6px 9px;font-size:11px;background:#fff;border:1px solid #CFCBE2;border-radius:4px;color:#62647C;cursor:pointer}
+  .qbox{margin:10px 0 4px}
+  .qbox .qp{font-size:13px;color:#4A4C66;margin:0 0 6px;line-height:1.6}
+  .ainote{font-size:11px;color:#A87E90;line-height:1.6;margin:6px 0 0}
   .monthnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
   .monthnav .mlabel{font-family:"Hiragino Mincho ProN",serif;font-size:15px;color:#4A4C66}
   .monthnav button{padding:5px 12px;background:#fff;border:1px solid #CFCBE2;border-radius:4px;color:#62647C;cursor:pointer;font-size:13px}
@@ -109,13 +122,21 @@
     </div>
 
     <div id="viewMain">
-      <div class="card">
+      <div class="card" id="chatCard">
         <p class="label">チャット風入力</p>
         <div class="chatrow">
           <input type="text" id="chatInput" placeholder="例：コンビニでパン 160円">
+          <button class="ghost" id="imgAttach" type="button">画像</button>
+          <input type="file" id="imgFile" accept="image/*" style="display:none">
           <button class="main" id="chatParse">読み取る</button>
         </div>
-        <p class="note" style="margin:6px 0 8px">簡易ルールで読み取ります（AIではありません）。金額・昨日などの日付・キーワードからカテゴリを推測し、確認してから登録します。</p>
+        <div class="imgprev" id="imgPrev">
+          <img id="imgThumb" alt="添付画像">
+          <span class="note">レシート等の画像を添付中</span>
+          <button class="ghost" id="imgClear" type="button">外す</button>
+        </div>
+        <p class="note" style="margin:6px 0 8px">まずは簡易ルールで読み取り、読み取りにくい入力と画像はAIが読み取ります。確認してから登録します。</p>
+        <p class="ainote hidden" id="aiNote"></p>
         <div class="chips" id="chips"></div>
         <p class="note hidden" id="chipsEmpty">「よく買うもの」はまだ登録がありません。</p>
         <div class="confirm" id="confirmBox">
@@ -123,6 +144,15 @@
           <div style="margin-top:8px;display:flex;gap:6px">
             <button class="main" id="confirmSave">この内容で登録</button>
             <button class="ghost" id="confirmCancel">やめる</button>
+          </div>
+        </div>
+        <div class="confirm" id="aiBox">
+          <div id="aiText"></div>
+          <div id="aiItems"></div>
+          <div id="aiQuestions"></div>
+          <div style="margin-top:8px;display:flex;gap:6px">
+            <button class="main" id="aiSaveAll">すべて登録</button>
+            <button class="ghost" id="aiCancel">やめる</button>
           </div>
         </div>
       </div>
@@ -512,7 +542,7 @@ $('formSave').onclick = async () => {
   editId = null; renderAll();
 };
 
-/* ---------- 簡易ルール式チャット入力（AIではない） ---------- */
+/* ---------- チャット入力：簡易ルール式パーサ（AIフォールバック併用） ---------- */
 const KEYWORDS = [
   [/たばこ|タバコ/, 'たばこ'],
   [/タクシー|電車|バス|チャージ|交通/, '交通費'],
@@ -531,13 +561,12 @@ function parseChat(text){
   const now = new Date(); let date = fmtDate(now);
   if(/一昨日/.test(text)){ now.setDate(now.getDate()-2); date = fmtDate(now); }
   else if(/昨日/.test(text)){ now.setDate(now.getDate()-1); date = fmtDate(now); }
-  let category = 'その他';
-  for(const [re,c] of KEYWORDS){ if(re.test(text)){ category = c; break; } }
+  let category = 'その他', matched = false;
+  for(const [re,c] of KEYWORDS){ if(re.test(text)){ category = c; matched = true; break; } }
   const memo = text.replace(/(\d[\d,]*)\s*円/,'').replace(/昨日|一昨日|今日/g,'').replace(/で買った|買った|で/g,' ').trim() || text;
-  return { date:date, kind:'expense', amount:amount, category:category, payment:'card', memo:memo };
+  return { date:date, kind:'expense', amount:amount, category:category, payment:'card', memo:memo, matched:matched };
 }
-$('chatParse').onclick = () => {
-  const text = $('chatInput').value.trim(); if(!text) return;
+function showRuleConfirm(text){
   pending = parseChat(text);
   if(pending.amount === null){
     $('confirmText').textContent = '金額が読み取れませんでした。金額（例：160円）を入れて、もう一度試してください。';
@@ -545,13 +574,204 @@ $('chatParse').onclick = () => {
   }
   $('confirmText').innerHTML = 'この内容で登録しますか？<br>' + pending.date + ' ・ ' + esc(pending.category) + ' ・ ' + yen(pending.amount) + ' ・ クレカ<br>メモ：' + esc(pending.memo);
   $('confirmBox').classList.add('show');
-};
+}
 $('confirmSave').onclick = async () => {
   if(!pending) return;
-  await persistAdd(Object.assign({ id: newId() }, pending));
+  const data = { date:pending.date, kind:pending.kind, amount:pending.amount, category:pending.category, payment:pending.payment, memo:pending.memo };
+  await persistAdd(Object.assign({ id: newId() }, data));
   pending = null; $('chatInput').value = ''; $('confirmBox').classList.remove('show'); renderAll();
 };
 $('confirmCancel').onclick = () => { pending = null; $('confirmBox').classList.remove('show'); };
+
+/* ---------- AI 読み取り（Supabase Edge Function 経由） ----------
+   画像がある時、または簡易ルールで確信が持てない時に使う。
+   失敗したら簡易ルールにフォールバックし、その旨を小さく表示する。 */
+let pendingImage = null;   // { base64, mime, dataUrl }
+let aiState = null;        // { text, items, questions }
+let aiBusy = false;
+
+function setAiNote(msg){
+  const el = $('aiNote');
+  if(msg){ el.textContent = msg; el.classList.remove('hidden'); }
+  else { el.textContent = ''; el.classList.add('hidden'); }
+}
+function clearImage(){
+  pendingImage = null;
+  $('imgThumb').removeAttribute('src');
+  $('imgPrev').classList.remove('show');
+  $('imgFile').value = '';
+}
+function loadImageFile(file){
+  if(!file || !/^image\//.test(file.type || '')) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const MAX = 1280;
+    const scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    cv.getContext('2d').drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    const dataUrl = cv.toDataURL('image/jpeg', 0.85);
+    pendingImage = { base64: dataUrl.split(',')[1], mime: 'image/jpeg', dataUrl: dataUrl };
+    $('imgThumb').src = dataUrl;
+    $('imgPrev').classList.add('show');
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); setAiNote('画像を読み込めませんでした。別の画像で試してください。'); };
+  img.src = url;
+}
+$('imgAttach').onclick = () => $('imgFile').click();
+$('imgFile').onchange = e => { if(e.target.files[0]) loadImageFile(e.target.files[0]); };
+$('imgClear').onclick = () => clearImage();
+$('chatCard').addEventListener('paste', e => {
+  const items = (e.clipboardData && e.clipboardData.items) || [];
+  for(const it of items){ if(it.type && it.type.indexOf('image/') === 0){ const f = it.getAsFile(); if(f){ loadImageFile(f); e.preventDefault(); } break; } }
+});
+
+function aiItemToLocal(it){
+  const payRaw = String(it.payment == null ? '' : it.payment);
+  const payment = (payRaw === 'card' || /クレカ|カード/.test(payRaw)) ? 'card' : (payRaw === '' ? 'card' : 'other');
+  const kind = (it.kind === 'income' || it.kind === '収入') ? 'income' : 'expense';
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(it.date || '')) ? String(it.date) : todayStr();
+  const amount = Number(it.amount);
+  return { date:date, kind:kind, amount:isFinite(amount) ? Math.round(amount) : 0, category:String(it.category || 'その他'), payment:payment, memo:String(it.memo || '') };
+}
+async function callAiParse(text, withImage){
+  if(MODE !== 'remote' || !sb) throw new Error('no-session');
+  const sess = await sb.auth.getSession();
+  const token = sess && sess.data && sess.data.session ? sess.data.session.access_token : null;
+  if(!token) throw new Error('no-session');
+  const payload = {
+    text: text || '',
+    context: {
+      categories: CATEGORIES.slice(),
+      favorites: store.favorites.map(f => ({ name:f.name, amount:f.amount, category:f.category })),
+      today: todayStr()
+    }
+  };
+  if(withImage && pendingImage){ payload.imageBase64 = pendingImage.base64; payload.imageMime = pendingImage.mime; }
+  const res = await fetch(SUPABASE_URL + '/functions/v1/ai-parse', {
+    method: 'POST',
+    headers: { 'Content-Type':'application/json', 'Authorization':'Bearer ' + token, 'apikey': SUPABASE_ANON_KEY },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json().catch(() => null);
+  if(!res.ok || !data) throw new Error((data && data.error) || ('HTTP ' + res.status));
+  return { items: (data.items || []).map(aiItemToLocal), questions: Array.isArray(data.questions) ? data.questions : [] };
+}
+function categoryOptions(sel){
+  const list = CATEGORIES.indexOf(sel) >= 0 ? CATEGORIES : CATEGORIES.concat([sel]);
+  return list.map(c => '<option value="' + esc(c) + '"' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+}
+function renderAiBox(){
+  if(!aiState){ $('aiBox').classList.remove('show'); return; }
+  const hasItems = aiState.items.length > 0, hasQ = aiState.questions.length > 0;
+  $('aiText').innerHTML = hasItems
+    ? 'AIが読み取りました。内容を確認・修正してから登録してください。'
+    : (hasQ ? 'AIから確認です。下の選択肢をタップしてください。' : 'AIで読み取れる項目がありませんでした。');
+  $('aiItems').innerHTML = aiState.items.map((t,i) =>
+    '<div class="prop" data-prop="' + i + '">' +
+      '<div class="prow"><input type="date" class="pdate" data-f="date" value="' + esc(t.date) + '">' +
+      '<input type="number" class="pamt" data-f="amount" inputmode="numeric" min="0" value="' + t.amount + '">' +
+      '<select data-f="kind"><option value="expense"' + (t.kind === 'expense' ? ' selected' : '') + '>支出</option><option value="income"' + (t.kind === 'income' ? ' selected' : '') + '>収入</option></select>' +
+      '<button type="button" class="pdel" data-pdel="' + i + '">削除</button></div>' +
+      '<div class="prow"><select data-f="category">' + categoryOptions(t.category) + '</select>' +
+      '<select data-f="payment"><option value="card"' + (t.payment === 'card' ? ' selected' : '') + '>クレカ</option><option value="other"' + (t.payment === 'other' ? ' selected' : '') + '>その他</option></select></div>' +
+      '<div class="prow"><input type="text" data-f="memo" value="' + esc(t.memo) + '" placeholder="メモ"></div>' +
+    '</div>').join('');
+  $('aiQuestions').innerHTML = aiState.questions.map((q,qi) =>
+    '<div class="qbox"><p class="qp">' + esc(q.prompt || '') + '</p><div class="chips">' +
+    (Array.isArray(q.choices) ? q.choices : []).map(c => '<button type="button" class="chip" data-q="' + qi + '" data-choice="' + esc(c) + '">' + esc(c) + '</button>').join('') +
+    '</div></div>').join('');
+  $('aiSaveAll').style.display = hasItems ? '' : 'none';
+  document.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => { syncAiFromDom(); aiState.items.splice(Number(b.dataset.pdel), 1); renderAiBox(); });
+  document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => answerQuestion(Number(b.dataset.q), b.dataset.choice));
+  $('aiBox').classList.add('show');
+}
+function syncAiFromDom(){
+  if(!aiState) return;
+  document.querySelectorAll('[data-prop]').forEach(row => {
+    const t = aiState.items[Number(row.dataset.prop)]; if(!t) return;
+    row.querySelectorAll('[data-f]').forEach(inp => {
+      const f = inp.dataset.f;
+      if(f === 'amount') t.amount = parseInt(inp.value, 10) || 0;
+      else t[f] = inp.value;
+    });
+  });
+}
+async function answerQuestion(qi, choice){
+  if(!aiState || aiBusy) return;
+  const q = aiState.questions[qi]; if(!q) return;
+  syncAiFromDom();
+  const kept = aiState.items.slice();
+  const followText = (aiState.text ? aiState.text + '\n' : '') + '追加の回答：「' + (q.prompt || '') + '」→ ' + choice;
+  aiBusy = true; $('aiText').textContent = 'AIが読み取り中です…';
+  try{
+    const r = await callAiParse(followText, true);
+    aiState = { text: followText, items: r.items.length ? r.items : kept, questions: r.questions };
+    setAiNote('');
+  }catch(e){
+    aiState.questions.splice(qi, 1);
+    setAiNote('AIへの追加確認ができませんでした。選んだ内容はメモとして扱ってください：' + choice);
+  }
+  aiBusy = false; renderAiBox();
+}
+function closeAiBox(){
+  aiState = null; $('aiBox').classList.remove('show');
+  $('aiItems').innerHTML = ''; $('aiQuestions').innerHTML = '';
+}
+$('aiCancel').onclick = () => { closeAiBox(); clearImage(); };
+$('aiSaveAll').onclick = async () => {
+  if(!aiState) return;
+  syncAiFromDom();
+  const items = aiState.items.filter(t => t.amount > 0);
+  if(!items.length){ alert('登録できる項目がありません（金額が0の項目は除かれます）'); return; }
+  for(const t of items){
+    await persistAdd({ id:newId(), date:t.date, kind:t.kind, amount:t.amount, category:t.category, payment:t.payment, memo:t.memo });
+  }
+  closeAiBox(); clearImage(); $('chatInput').value = ''; setAiNote('');
+  renderAll();
+  alert(items.length + '件を登録しました');
+};
+
+$('chatParse').onclick = async () => {
+  if(aiBusy) return;
+  const text = $('chatInput').value.trim();
+  // AI提案が開いている状態での送信は、追加の回答として続ける
+  if(aiState && text && !pendingImage){
+    const followText = aiState.text + '\n追加の回答：' + text;
+    syncAiFromDom();
+    const kept = aiState.items.slice();
+    aiBusy = true; $('aiText').textContent = 'AIが読み取り中です…'; $('aiBox').classList.add('show');
+    try{
+      const r = await callAiParse(followText, true);
+      aiState = { text: followText, items: r.items.length ? r.items : kept, questions: r.questions };
+      $('chatInput').value = ''; setAiNote('');
+    }catch(e){ setAiNote('AIへの追加確認ができませんでした。'); }
+    aiBusy = false; renderAiBox(); return;
+  }
+  if(!text && !pendingImage) return;
+  $('confirmBox').classList.remove('show');
+  const quick = text ? parseChat(text) : null;
+  const confident = !!quick && quick.amount !== null && quick.matched && !pendingImage;
+  if(confident){ closeAiBox(); showRuleConfirm(text); return; }
+  // AIで読み取る（画像あり、または簡易ルールで確信が持てない場合）
+  aiBusy = true;
+  const btn = $('chatParse'); btn.disabled = true; btn.textContent = '読み取り中…';
+  try{
+    const r = await callAiParse(text, true);
+    aiState = { text: text, items: r.items, questions: r.questions };
+    setAiNote('');
+    renderAiBox();
+  }catch(e){
+    closeAiBox();
+    if(text){ showRuleConfirm(text); setAiNote('AI読み取りが使えなかったため、簡易ルールで読み取りました。'); }
+    else setAiNote('AI読み取りが使えませんでした。テキストでも入力してみてください。');
+  }
+  btn.disabled = false; btn.textContent = '読み取る';
+  aiBusy = false;
+};
 
 /* ---------- Export / Import ---------- */
 $('exportBtn').onclick = () => {
