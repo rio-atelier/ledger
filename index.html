@@ -214,7 +214,7 @@
         <label>金額（円）</label><input type="number" id="fAmount" inputmode="numeric" min="0">
         <label>カテゴリ</label><select id="fCategory"></select>
         <label>支払い</label>
-        <select id="fPayment"><option value="card">クレカ</option><option value="other">その他（現金・電子マネー等）</option></select>
+        <select id="fPayment"><option value="rakuten_card">楽天カード</option><option value="rakuten_pay">楽天ペイ</option><option value="paypay">PayPayポイント</option><option value="yucho">ゆうちょ</option><option value="cash">現金</option></select>
         <label>メモ</label><input type="text" id="fMemo">
         <div style="display:flex;gap:6px">
           <button class="main" id="formSave">保存</button>
@@ -253,6 +253,10 @@ const SEED_BUDGETS = [
 ];
 const SEED_FAVORITES = [];
 const SEED_RECURRING = [];
+const PAYMENTS = { rakuten_card:'楽天カード', rakuten_pay:'楽天ペイ', paypay:'PayPayポイント', yucho:'ゆうちょ', cash:'現金', other:'その他' };
+function normPay(p){ if(p === 'card') return 'rakuten_card'; return PAYMENTS[p] ? p : 'rakuten_card'; }
+function payLabel(p){ return PAYMENTS[normPay(p)] || '楽天カード'; }
+function payOpts(sel){ const cur = normPay(sel); return Object.keys(PAYMENTS).filter(k => k !== 'other').map(k => '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + PAYMENTS[k] + '</option>').join(''); }
 const CATEGORIES = ["食費","たばこ","日用品","買い物","交通費","課金","サブスク","住居費","水道光熱費","通信費","服・美容","遊び・趣味","その他","給与","ポイント獲得"];
 
 /* ---------- 共通ユーティリティ ---------- */
@@ -297,7 +301,7 @@ async function remoteLoadAll(){
   if(s.error) throw s.error;
   const kv = {}; (s.data||[]).forEach(r => kv[r.key] = r.value);
   store = {
-    tx: (t.data||[]).map(r => ({ id:r.id, date:r.date, amount:r.amount, category:r.category, memo:r.memo||'', payment:r.payment||'card', kind:r.kind })),
+    tx: (t.data||[]).map(r => ({ id:r.id, date:r.date, amount:r.amount, category:r.category, memo:r.memo||'', payment:normPay(r.payment), kind:r.kind })),
     budgets: Array.isArray(kv.budgets) ? kv.budgets : JSON.parse(JSON.stringify(SEED_BUDGETS)),
     budget: typeof kv.budget === 'number' ? kv.budget : SEED_BUDGET,
     favorites: Array.isArray(kv.favorites) ? kv.favorites : [],
@@ -317,7 +321,7 @@ async function remoteSaveSettings(){
   const r = await sb.from('settings').upsert(rows, { onConflict: 'user_id,key' });
   if(r.error) alert('設定の保存に失敗しました: ' + r.error.message);
 }
-function txRow(t){ return { id:t.id, user_id: sbUser ? sbUser.id : undefined, date:t.date, amount:t.amount, category:t.category, memo:t.memo||'', payment:t.payment||'card', kind:t.kind }; }
+function txRow(t){ return { id:t.id, user_id: sbUser ? sbUser.id : undefined, date:t.date, amount:t.amount, category:t.category, memo:t.memo||'', payment:normPay(t.payment), kind:t.kind }; }
 
 async function persistAdd(t){
   if(MODE === 'local'){ store.tx.push(t); saveLocal(); return; }
@@ -475,7 +479,7 @@ function renderMain(){
   $('chipsEmpty').classList.toggle('hidden', store.favorites.length > 0);
   document.querySelectorAll('[data-fav]').forEach(b => b.onclick = async () => {
     const f = store.favorites[Number(b.dataset.fav)];
-    await persistAdd({ id:newId(), date:todayStr(), kind:f.kind || 'expense', amount:f.amount, category:f.category, payment:f.payment || 'card', memo:f.name });
+    await persistAdd({ id:newId(), date:todayStr(), kind:f.kind || 'expense', amount:f.amount, category:f.category, payment:f.payment || 'rakuten_card', memo:f.name });
     renderAll();
     alert((f.short || f.name) + ' を今日の日付で登録しました');
   });
@@ -502,7 +506,7 @@ function renderDay(){
   $('dayTitle').textContent = selDay.replace(/-/g,'/') + ' の取引';
   const list = store.tx.filter(t => t.date === selDay);
   $('dayList').innerHTML = list.length
-    ? list.map(t => '<div class="txrow"><span class="m">' + esc(t.memo || '（メモなし）') + '<br><span class="c">' + esc(t.category) + ' ・ ' + (t.payment === 'card' ? 'クレカ' : 'その他') + (t.kind === 'income' ? ' ・ 収入' : '') + '</span></span><span class="a">' + yen(t.amount) + '</span><button data-edit="' + t.id + '">編集</button><button data-del="' + t.id + '">削除</button></div>').join('')
+    ? list.map(t => '<div class="txrow"><span class="m">' + esc(t.memo || '（メモなし）') + '<br><span class="c">' + esc(t.category) + ' ・ ' + payLabel(t.payment) + (t.kind === 'income' ? ' ・ 収入' : '') + '</span></span><span class="a">' + yen(t.amount) + '</span><button data-edit="' + t.id + '">編集</button><button data-del="' + t.id + '">削除</button></div>').join('')
     : '<p class="note">この日の取引はありません。</p>';
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openForm(b.dataset.edit));
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
@@ -523,7 +527,7 @@ function openForm(id){
   } else {
     $('formTitle').textContent = '取引を追加';
     $('fDate').value = selDay; $('fKind').value = 'expense'; $('fAmount').value = '';
-    fillCategories('食費'); $('fPayment').value = 'card'; $('fMemo').value = '';
+    fillCategories('食費'); $('fPayment').value = 'rakuten_card'; $('fMemo').value = '';
   }
   $('formCard').scrollIntoView({ behavior:'smooth' });
 }
@@ -563,7 +567,11 @@ function parseChat(text){
   else if(/昨日/.test(text)){ now.setDate(now.getDate()-1); date = fmtDate(now); }
   let category = 'その他', matched = false;
   for(const [re,c] of KEYWORDS){ if(re.test(text)){ category = c; matched = true; break; } }
-  const payment = /現金|PayPay|ペイペイ|電子マネー|楽天ペイ|Suica|ICカード/.test(text) ? 'other' : 'card';
+  let payment = 'rakuten_card';
+  if(/楽天ペイ/.test(text)) payment = 'rakuten_pay';
+  else if(/PayPay|ペイペイ/.test(text)) payment = 'paypay';
+  else if(/ゆうちょ/.test(text)) payment = 'yucho';
+  else if(/現金/.test(text)) payment = 'cash';
   const memo = text.replace(/(\d[\d,]*)\s*円/,'').replace(/昨日|一昨日|今日/g,'').replace(/現金で払った|現金|で買った|買った|払った|で/g,' ').trim() || text;
   return { date:date, kind:'expense', amount:amount, category:category, payment:payment, memo:memo, matched:matched };
 }
@@ -573,7 +581,7 @@ function showRuleConfirm(text){
     $('confirmText').textContent = '金額が読み取れませんでした。金額（例：160円）を入れて、もう一度試してください。';
     $('confirmBox').classList.add('show'); pending = null; return;
   }
-  $('confirmText').innerHTML = 'この内容で登録しますか？<br>' + pending.date + ' ・ ' + esc(pending.category) + ' ・ ' + yen(pending.amount) + ' ・ クレカ<br>メモ：' + esc(pending.memo);
+  $('confirmText').innerHTML = 'この内容で登録しますか？<br>' + pending.date + ' ・ ' + esc(pending.category) + ' ・ ' + yen(pending.amount) + ' ・ ' + payLabel(pending.payment) + '<br>メモ：' + esc(pending.memo);
   $('confirmBox').classList.add('show');
 }
 $('confirmSave').onclick = async () => {
@@ -632,7 +640,12 @@ $('chatCard').addEventListener('paste', e => {
 
 function aiItemToLocal(it){
   const payRaw = String(it.payment == null ? '' : it.payment);
-  const payment = (payRaw === 'card' || /クレカ|カード/.test(payRaw)) ? 'card' : (payRaw === '' ? 'card' : 'other');
+  const payment = (payRaw === 'rakuten_card' || payRaw === 'card' || /楽天カード|クレカ|カード/.test(payRaw)) ? 'rakuten_card'
+    : /楽天ペイ/.test(payRaw) ? 'rakuten_pay'
+    : /paypay/i.test(payRaw) ? 'paypay'
+    : /ゆうちょ/.test(payRaw) ? 'yucho'
+    : /現金/.test(payRaw) ? 'cash'
+    : (PAYMENTS[payRaw] ? payRaw : 'rakuten_card');
   const kind = (it.kind === 'income' || it.kind === '収入') ? 'income' : 'expense';
   const date = /^\d{4}-\d{2}-\d{2}$/.test(String(it.date || '')) ? String(it.date) : todayStr();
   const amount = Number(it.amount);
@@ -678,7 +691,7 @@ function renderAiBox(){
       '<select data-f="kind"><option value="expense"' + (t.kind === 'expense' ? ' selected' : '') + '>支出</option><option value="income"' + (t.kind === 'income' ? ' selected' : '') + '>収入</option></select>' +
       '<button type="button" class="pdel" data-pdel="' + i + '">削除</button></div>' +
       '<div class="prow"><select data-f="category">' + categoryOptions(t.category) + '</select>' +
-      '<select data-f="payment"><option value="card"' + (t.payment === 'card' ? ' selected' : '') + '>クレカ</option><option value="other"' + (t.payment === 'other' ? ' selected' : '') + '>その他</option></select></div>' +
+      '<select data-f="payment">' + payOpts(t.payment) + '</select></div>' +
       '<div class="prow"><input type="text" data-f="memo" value="' + esc(t.memo) + '" placeholder="メモ"></div>' +
     '</div>').join('');
   $('aiQuestions').innerHTML = aiState.questions.map((q,qi) =>
@@ -787,7 +800,7 @@ $('importFile').onchange = e => {
     try{
       const data = JSON.parse(txt);
       if(!data.tx || !Array.isArray(data.tx)) throw 0;
-      data.tx = data.tx.map(t => ({ id: t.id || newId(), date:t.date, amount:Number(t.amount)||0, category:t.category||'その他', memo:t.memo||'', payment:t.payment||'card', kind:t.kind||'expense' }));
+      data.tx = data.tx.map(t => ({ id: t.id || newId(), date:t.date, amount:Number(t.amount)||0, category:t.category||'その他', memo:t.memo||'', payment:normPay(t.payment), kind:t.kind||'expense' }));
       if(!Array.isArray(data.budgets)) data.budgets = JSON.parse(JSON.stringify(SEED_BUDGETS));
       if(typeof data.budget !== 'number') data.budget = SEED_BUDGET;
       if(!Array.isArray(data.favorites)) data.favorites = [];
