@@ -1,4 +1,3 @@
-
 //TriggerGitHubEdgeFunctionsdeploy
 // ============================================================
 // ai-parse — 家計簿アプリの AI 入力読み取り用 Edge Function
@@ -49,7 +48,7 @@ const SYSTEM_PROMPT = `あなたは日本の家計簿アプリの入力読み取
 # 出力形式（厳守）
 - 出力は JSON のみ。前置き・説明・コードフェンスは一切付けない。
 - 形式:
-{"items":[{"date":"YYYY-MM-DD","amount":1200,"category":"食費","memo":"内容の要約","payment":"クレジットカード","kind":"expense"}],"questions":[{"field":"category","prompt":"質問文","choices":["選択肢1","選択肢2"]}]}
+{"items":[{"date":"YYYY-MM-DD","amount":1200,"category":"食費","memo":"内容の要約","payment":"楽天カード","kind":"expense"}],"questions":[{"field":"category","prompt":"質問文","choices":["選択肢1","選択肢2"]}]}
 - items と questions は必ず両方含める（空なら空配列）。
 - amount は円記号・カンマを含まない数値（税込）。
 - kind は支出なら "expense"、収入（給与・ポイント獲得など）なら "income"。
@@ -58,7 +57,7 @@ const SYSTEM_PROMPT = `あなたは日本の家計簿アプリの入力読み取
 
 # 読み取りルール
 - 日付の指定が無ければ context.today を使う。「昨日」「一昨日」は today から数える。
-- payment は原則「クレジットカード」。入力に現金・電子マネー・PayPay等の明記がある場合のみ「その他」にする。
+- payment は原則「楽天カード」。入力に楽天ペイ・PayPayポイント・ゆうちょ・現金の明記がある場合のみ、その支払い方法にする（値は「楽天カード」「楽天ペイ」「PayPayポイント」「ゆうちょ」「現金」のいずれか）。
 - コンビニ等での合計が650円以上で、たばこを含む可能性が高い場合は、500円を「たばこ」カテゴリの別itemとして分割し、残額を本来のカテゴリにする。
 - context.favorites（よく買うもの：名前・金額・カテゴリ）と一致する品目は、そのカテゴリ・金額で登録する。
 - レシート画像の場合：明細の全行を品目ごとに1itemとして抽出し、それぞれにカテゴリを付ける。店舗名・日付が写っていれば使う。合計行・小計行・お預かり・お釣りは item にしない。
