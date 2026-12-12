@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F8F7FB">
+<title>家計簿</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#F8F7FB 0%,#E9EFF9 55%,#EFEAF6 100%);color:#62647C;min-height:100vh}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 14px 36px}
+  h1{font-family:"Hiragino Mincho ProN","Shippori Mincho",serif;font-weight:500;font-size:25px;letter-spacing:.04em;color:#4A4C66;margin:2px 0 2px}
+  .sub{font-size:12px;color:#8A8CA3;margin:0}
+  .goldline{height:1px;background:linear-gradient(90deg,transparent,#C9BFA3,transparent);margin:10px 0 12px}
+  .card{background:rgba(255,255,255,.94);border:1px solid #DDD9EC;border-radius:6px;padding:12px 14px;margin-bottom:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 10px rgba(98,100,124,.05)}
+  .label{font-family:"Hiragino Mincho ProN",serif;font-size:14px;color:#4A4C66;margin:0 0 8px}
+  .tabs{display:flex;gap:6px;margin-bottom:12px}
+  .tab{flex:1;padding:9px;border:1px solid #CFCBE2;background:#fff;color:#62647C;border-radius:4px;font-size:14px;cursor:pointer}
+  .tab.on{background:#E9EFF9;border-color:#AAA3C9;color:#3F4160;font-weight:600}
+  .totals{display:flex;gap:10px;text-align:center}
+  .totals div{flex:1}
+  .totals .num{font-size:19px;color:#4A4C66;font-weight:600}
+  .totals .cap{font-size:11px;color:#8A8CA3}
+  .brow{padding:7px 0;border-bottom:1px solid #ECEAF4}
+  .brow:last-child{border-bottom:none}
+  .bhead{display:flex;justify-content:space-between;font-size:13px;color:#4A4C66}
+  .bhead .amt{white-space:nowrap}
+  .bar{height:5px;background:#ECEAF4;border-radius:3px;margin-top:5px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#AAA3C9}
+  .bar i.over{background:#C4A0AE}
+  .bsub{font-size:11px;color:#8A8CA3;margin-top:3px}
+  .bsub .over{color:#A87E90}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid #CFCBE2;background:#fff;color:#62647C;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
+  .chip:active{background:#E9EFF9}
+  input[type=text],input[type=number],input[type=date],input[type=email],input[type=password],select{width:100%;padding:10px;border:1px solid #CFCBE2;border-radius:4px;background:#fff;color:#4A4C66;font-size:14px;margin-bottom:8px}
+  .chatrow{display:flex;gap:6px}
+  .chatrow input{flex:1;margin-bottom:0}
+  button.main{padding:10px 14px;background:#E9EFF9;border:1px solid #AAA3C9;color:#3F4160;border-radius:4px;font-size:14px;cursor:pointer;white-space:nowrap}
+  button.ghost{padding:8px 12px;background:#fff;border:1px solid #CFCBE2;color:#62647C;border-radius:4px;font-size:13px;cursor:pointer}
+  .confirm{display:none;margin-top:10px;background:#F8F7FB;border:1px solid #DDD9EC;border-radius:4px;padding:10px;font-size:13px;line-height:1.7}
+  .confirm.show{display:block}
+  .monthnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .monthnav .mlabel{font-family:"Hiragino Mincho ProN",serif;font-size:15px;color:#4A4C66}
+  .monthnav button{padding:5px 12px;background:#fff;border:1px solid #CFCBE2;border-radius:4px;color:#62647C;cursor:pointer;font-size:13px}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+  .cal .dow{text-align:center;font-size:11px;color:#8A8CA3;padding:3px 0}
+  .cal .day{min-height:46px;background:#fff;border:1px solid #ECEAF4;border-radius:4px;padding:4px;font-size:12px;color:#4A4C66;cursor:pointer}
+  .cal .day.sel{border-color:#AAA3C9;background:#E9EFF9}
+  .cal .day.dim{color:#B9BAD0}
+  .cal .day .sum{display:block;font-size:10px;color:#8A8CA3;margin-top:2px}
+  .cal .day.empty{background:transparent;border:none;cursor:default}
+  .txrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #ECEAF4;font-size:13px}
+  .txrow:last-child{border-bottom:none}
+  .txrow .m{flex:1;color:#4A4C66}
+  .txrow .c{font-size:11px;color:#8A8CA3}
+  .txrow .a{white-space:nowrap;color:#4A4C66;font-weight:600}
+  .txrow button{padding:4px 8px;font-size:11px;background:#fff;border:1px solid #CFCBE2;border-radius:4px;color:#62647C;cursor:pointer}
+  .note{font-size:11px;color:#8A8CA3;line-height:1.6}
+  .formgrid label{font-size:12px;color:#8A8CA3;display:block;margin-bottom:2px}
+  .hidden{display:none}
+  .authbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8A8CA3;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>家計簿</h1>
+  <p class="sub" id="headSub">毎日の記録を、静かに。</p>
+  <div class="goldline"></div>
+
+  <!-- ログイン画面（Supabase設定時のみ表示） -->
+  <div id="viewAuth" class="hidden">
+    <div class="card">
+      <p class="label">ログイン</p>
+      <label style="font-size:12px;color:#8A8CA3">メールアドレス</label>
+      <input type="email" id="authEmail" autocomplete="email">
+      <label style="font-size:12px;color:#8A8CA3">パスワード</label>
+      <input type="password" id="authPass" autocomplete="current-password">
+      <div style="display:flex;gap:6px">
+        <button class="main" id="authSignIn">ログイン</button>
+        <button class="ghost" id="authSignUp">新規登録</button>
+      </div>
+      <p class="note" id="authMsg" style="margin-top:8px"></p>
+    </div>
+  </div>
+
+  <div id="viewApp" class="hidden">
+    <div class="authbar hidden" id="authBar"><span id="authUser"></span><button class="ghost" id="authSignOut">ログアウト</button></div>
+
+    <div class="tabs">
+      <button class="tab on" id="tabMain">管理画面</button>
+      <button class="tab" id="tabCal">カレンダーで見る</button>
+    </div>
+
+    <div id="viewMain">
+      <div class="card">
+        <p class="label">チャット風入力</p>
+        <div class="chatrow">
+          <input type="text" id="chatInput" placeholder="例：コンビニでパン 160円">
+          <button class="main" id="chatParse">読み取る</button>
+        </div>
+        <p class="note" style="margin:6px 0 8px">簡易ルールで読み取ります（AIではありません）。金額・昨日などの日付・キーワードからカテゴリを推測し、確認してから登録します。</p>
+        <div class="chips" id="chips"></div>
+        <p class="note hidden" id="chipsEmpty">「よく買うもの」はまだ登録がありません。</p>
+        <div class="confirm" id="confirmBox">
+          <div id="confirmText"></div>
+          <div style="margin-top:8px;display:flex;gap:6px">
+            <button class="main" id="confirmSave">この内容で登録</button>
+            <button class="ghost" id="confirmCancel">やめる</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="monthnav">
+          <button id="prevMonth1">← 前の月</button>
+          <span class="mlabel" id="mainMonthLabel"></span>
+          <button id="nextMonth1">次の月 →</button>
+        </div>
+        <div class="totals">
+          <div><div class="num" id="totIncome">¥0</div><div class="cap">収入</div></div>
+          <div><div class="num" id="totExpense">¥0</div><div class="cap">支出</div></div>
+          <div><div class="num" id="totBalance">¥0</div><div class="cap">差し引き</div></div>
+        </div>
+        <p class="bsub" id="totBudgetLine" style="text-align:center"></p>
+      </div>
+
+      <div class="card">
+        <p class="label">区分ごとの予算・内訳</p>
+        <div id="budgetList"></div>
+      </div>
+
+      <div class="card">
+        <p class="label">固定費・定期</p>
+        <div id="recurringList"></div>
+        <p class="note">履歴の一覧は管理画面には出しません。見る・直す時は「カレンダーで見る」から日をタップしてください。</p>
+      </div>
+
+      <div class="card">
+        <p class="label">バックアップ</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="ghost" id="exportBtn">Export JSON（書き出し）</button>
+          <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
+        </div>
+        <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
+      </div>
+    </div>
+
+    <div id="viewCal" class="hidden">
+      <div class="card">
+        <div class="monthnav">
+          <button id="prevMonth2">← 前の月</button>
+          <span class="mlabel" id="calMonthLabel"></span>
+          <button id="nextMonth2">次の月 →</button>
+        </div>
+        <div class="cal" id="calGrid"></div>
+      </div>
+      <div class="card">
+        <p class="label" id="dayTitle">日を選んでください</p>
+        <div id="dayList"></div>
+        <div style="margin-top:10px"><button class="main" id="addOnDay">この日に追加</button></div>
+      </div>
+      <div class="card formgrid" id="formCard">
+        <p class="label" id="formTitle">取引を追加</p>
+        <label>日付</label><input type="date" id="fDate">
+        <label>種類</label>
+        <select id="fKind"><option value="expense">支出</option><option value="income">収入</option></select>
+        <label>金額（円）</label><input type="number" id="fAmount" inputmode="numeric" min="0">
+        <label>カテゴリ</label><select id="fCategory"></select>
+        <label>支払い</label>
+        <select id="fPayment"><option value="card">クレカ</option><option value="other">その他（現金・電子マネー等）</option></select>
+        <label>メモ</label><input type="text" id="fMemo">
+        <div style="display:flex;gap:6px">
+          <button class="main" id="formSave">保存</button>
+          <button class="ghost" id="formCancel">キャンセル</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   CONFIG — Supabase を使う場合は下の2つを埋める。
+   両方とも空の間はログイン画面を出さず、localStorage で動く
+   （オフライン／デモ用フォールバック）。
+   ============================================================ */
+const SUPABASE_URL = "https://hydseptrtohtsztgpyti.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_bXn_JSST8lKaN1lYHzzxWw_KxjJAFg1";
+
+/* ---------- 初期設定（設定値のみ。取引の実データは含まない） ---------- */
+const SEED_BUDGET = 215000;
+const SEED_BUDGETS = [
+  {"category":"食費","amount":40000,"kind":"managed"},
+  {"category":"たばこ","amount":10000,"kind":"managed"},
+  {"category":"日用品","amount":4000,"kind":"managed"},
+  {"category":"買い物","amount":4000,"kind":"managed"},
+  {"category":"交通費","amount":8000,"kind":"managed"},
+  {"category":"課金","amount":20000,"kind":"managed"},
+  {"category":"その他","amount":5000,"kind":"managed"},
+  {"category":"住居費","amount":83000,"kind":"fixed"},
+  {"category":"水道光熱費","amount":9000,"kind":"fixed"},
+  {"category":"通信費","amount":14000,"kind":"fixed"},
+  {"category":"サブスク","amount":6560,"kind":"fixed"},
+  {"category":"予備","amount":11440,"kind":"reserve"}
+];
+const SEED_FAVORITES = [];
+const SEED_RECURRING = [];
+const CATEGORIES = ["食費","たばこ","日用品","買い物","交通費","課金","サブスク","住居費","水道光熱費","通信費","服・美容","遊び・趣味","その他","給与","ポイント獲得"];
+
+/* ---------- 共通ユーティリティ ---------- */
+const KEY = 'ledgerWebProdV1';
+const yen = n => '¥' + Number(n).toLocaleString('ja-JP');
+const pad = n => String(n).padStart(2,'0');
+const fmtDate = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+const todayStr = () => fmtDate(new Date());
+const monthPrefix = (y,m) => y + '-' + pad(m+1);
+const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2,10);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+
+/* ---------- 状態 ---------- */
+function defaultStore(){ return { tx: [], budgets: JSON.parse(JSON.stringify(SEED_BUDGETS)), budget: SEED_BUDGET, favorites: [], recurring: [] }; }
+let store = defaultStore();
+const now0 = new Date();
+let viewYear = now0.getFullYear(), viewMonth = now0.getMonth();
+let selDay = todayStr(), editId = null, pending = null;
+
+/* ============================================================
+   データ層
+   - MODE 'local'  : localStorage に保存
+   - MODE 'remote' : Supabase（transactions テーブル + settings KV）
+   画面側は store を読み、保存は下の persist* 経由で行う。
+   ============================================================ */
+const USE_REMOTE = !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
+const MODE = USE_REMOTE ? 'remote' : 'local';
+let sb = null, sbUser = null;
+if (USE_REMOTE) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
+function loadLocal(){
+  try{ const raw = localStorage.getItem(KEY); if(raw){ const d = JSON.parse(raw); if(d && Array.isArray(d.tx)){ store = d; return; } } }catch(e){}
+  store = defaultStore(); saveLocal();
+}
+
+async function remoteLoadAll(){
+  const t = await sb.from('transactions').select('id,date,amount,category,memo,payment,kind').order('date',{ascending:true}).order('created_at',{ascending:true});
+  if(t.error) throw t.error;
+  const s = await sb.from('settings').select('key,value');
+  if(s.error) throw s.error;
+  const kv = {}; (s.data||[]).forEach(r => kv[r.key] = r.value);
+  store = {
+    tx: (t.data||[]).map(r => ({ id:r.id, date:r.date, amount:r.amount, category:r.category, memo:r.memo||'', payment:r.payment||'card', kind:r.kind })),
+    budgets: Array.isArray(kv.budgets) ? kv.budgets : JSON.parse(JSON.stringify(SEED_BUDGETS)),
+    budget: typeof kv.budget === 'number' ? kv.budget : SEED_BUDGET,
+    favorites: Array.isArray(kv.favorites) ? kv.favorites : [],
+    recurring: Array.isArray(kv.recurring) ? kv.recurring : []
+  };
+  // 初回ログイン時（設定がまだ無い）だけ、予算の初期設定を保存する
+  if(!s.data || s.data.length === 0) await remoteSaveSettings();
+}
+async function remoteSaveSettings(){
+  if(MODE !== 'remote' || !sbUser) return;
+  const rows = [
+    { user_id: sbUser.id, key:'budgets',   value: store.budgets },
+    { user_id: sbUser.id, key:'budget',    value: store.budget },
+    { user_id: sbUser.id, key:'favorites', value: store.favorites },
+    { user_id: sbUser.id, key:'recurring', value: store.recurring }
+  ];
+  const r = await sb.from('settings').upsert(rows, { onConflict: 'user_id,key' });
+  if(r.error) alert('設定の保存に失敗しました: ' + r.error.message);
+}
+function txRow(t){ return { id:t.id, user_id: sbUser ? sbUser.id : undefined, date:t.date, amount:t.amount, category:t.category, memo:t.memo||'', payment:t.payment||'card', kind:t.kind }; }
+
+async function persistAdd(t){
+  if(MODE === 'local'){ store.tx.push(t); saveLocal(); return; }
+  const r = await sb.from('transactions').insert(txRow(t));
+  if(r.error){ alert('保存に失敗しました: ' + r.error.message); return; }
+  store.tx.push(t);
+}
+async function persistUpdate(t){
+  if(MODE === 'local'){ saveLocal(); return; }
+  const r = await sb.from('transactions').update(txRow(t)).eq('id', t.id);
+  if(r.error) alert('更新に失敗しました: ' + r.error.message);
+}
+async function persistDelete(id){
+  if(MODE === 'local'){ store.tx = store.tx.filter(t => t.id !== id); saveLocal(); return; }
+  const r = await sb.from('transactions').delete().eq('id', id);
+  if(r.error){ alert('削除に失敗しました: ' + r.error.message); return; }
+  store.tx = store.tx.filter(t => t.id !== id);
+}
+async function persistReplaceAll(){
+  if(MODE === 'local'){ saveLocal(); return; }
+  const del = await sb.from('transactions').delete().eq('user_id', sbUser.id);
+  if(del.error){ alert('置き換えに失敗しました: ' + del.error.message); return; }
+  if(store.tx.length){
+    const ins = await sb.from('transactions').insert(store.tx.map(txRow));
+    if(ins.error){ alert('読み込み後の保存に失敗しました: ' + ins.error.message); return; }
+  }
+  await remoteSaveSettings();
+}
+async function persistSettings(){ if(MODE === 'local') saveLocal(); else await remoteSaveSettings(); }
+
+/* ---------- 認証（remote のみ） ---------- */
+async function initAuth(){
+  const sess = await sb.auth.getSession();
+  sbUser = sess.data.session ? sess.data.session.user : null;
+  sb.auth.onAuthStateChange(async (_ev, session) => {
+    sbUser = session ? session.user : null;
+    await boot();
+  });
+  await boot();
+}
+async function boot(){
+  if(MODE === 'remote'){
+    if(!sbUser){ $('viewAuth').classList.remove('hidden'); $('viewApp').classList.add('hidden'); return; }
+    $('viewAuth').classList.add('hidden'); $('viewApp').classList.remove('hidden');
+    $('authBar').classList.remove('hidden'); $('authUser').textContent = sbUser.email || '';
+    try{ await remoteLoadAll(); }catch(e){ alert('データの読み込みに失敗しました: ' + e.message); }
+    renderAll();
+  } else {
+    $('viewAuth').classList.add('hidden'); $('viewApp').classList.remove('hidden');
+    loadLocal(); renderAll();
+  }
+}
+if(MODE === 'remote'){
+  $('authSignIn').onclick = async () => {
+    const r = await sb.auth.signInWithPassword({ email: $('authEmail').value.trim(), password: $('authPass').value });
+    $('authMsg').textContent = r.error ? ('ログインできませんでした: ' + r.error.message) : '';
+  };
+  $('authSignUp').onclick = async () => {
+    const r = await sb.auth.signUp({ email: $('authEmail').value.trim(), password: $('authPass').value });
+    $('authMsg').textContent = r.error ? ('登録できませんでした: ' + r.error.message) : '登録しました。確認メールが届いた場合はメール内のリンクを開いてください。';
+  };
+  $('authSignOut').onclick = async () => { await sb.auth.signOut(); };
+}
+
+/* ---------- 画面切り替え ---------- */
+function show(view){
+  $('viewMain').classList.toggle('hidden', view !== 'main');
+  $('viewCal').classList.toggle('hidden', view !== 'cal');
+  $('tabMain').classList.toggle('on', view === 'main');
+  $('tabCal').classList.toggle('on', view === 'cal');
+  if(view === 'cal') renderCal();
+}
+$('tabMain').onclick = () => show('main');
+$('tabCal').onclick = () => show('cal');
+
+function shiftMonth(d){
+  viewMonth += d;
+  if(viewMonth < 0){ viewMonth = 11; viewYear--; }
+  if(viewMonth > 11){ viewMonth = 0; viewYear++; }
+  renderAll();
+}
+['prevMonth1','prevMonth2'].forEach(id => $(id).onclick = () => shiftMonth(-1));
+['nextMonth1','nextMonth2'].forEach(id => $(id).onclick = () => shiftMonth(1));
+
+/* ---------- 管理画面 ---------- */
+function renderMain(){
+  const mp = monthPrefix(viewYear, viewMonth);
+  $('mainMonthLabel').textContent = viewYear + '年' + (viewMonth+1) + '月';
+  const rows = store.tx.filter(t => t.date.startsWith(mp));
+  const inc = rows.filter(t => t.kind === 'income').reduce((s,t) => s + t.amount, 0);
+  const exp = rows.filter(t => t.kind === 'expense').reduce((s,t) => s + t.amount, 0);
+  $('totIncome').textContent = yen(inc);
+  $('totExpense').textContent = yen(exp);
+  $('totBalance').textContent = yen(inc - exp);
+  $('totBudgetLine').textContent = '月の予算 ' + yen(store.budget) + ' に対して支出 ' + yen(exp);
+  const spent = {}; rows.filter(t => t.kind === 'expense').forEach(t => spent[t.category] = (spent[t.category]||0) + t.amount);
+  let html = '';
+  const budgeted = new Set();
+  store.budgets.forEach(b => {
+    budgeted.add(b.category);
+    const s = spent[b.category] || 0;
+    const pct = Math.min(100, b.amount ? Math.round(s / b.amount * 100) : 0);
+    if(b.kind === 'managed'){
+      const over = s > b.amount;
+      html += '<div class="brow"><div class="bhead"><span>' + esc(b.category) + '</span><span class="amt">' + yen(s) + ' / ' + yen(b.amount) + '</span></div><div class="bar"><i class="' + (over ? 'over' : '') + '" style="width:' + pct + '%"></i></div><div class="bsub">' + (over ? '<span class="over">予算を ' + yen(s - b.amount) + ' 超えています</span>' : '残り ' + yen(b.amount - s)) + '</div></div>';
+    } else {
+      const kindLabel = b.kind === 'reserve' ? '予備枠（目安）' : '固定費（目安）';
+      html += '<div class="brow"><div class="bhead"><span>' + esc(b.category) + '</span><span class="amt">' + yen(s) + ' / 目安 ' + yen(b.amount) + '</span></div><div class="bsub">' + kindLabel + ' ― 超過扱いにはしません</div></div>';
+    }
+  });
+  Object.keys(spent).filter(c => !budgeted.has(c)).forEach(c => {
+    html += '<div class="brow"><div class="bhead"><span>' + esc(c) + '</span><span class="amt">' + yen(spent[c]) + '</span></div><div class="bsub">予算設定なし</div></div>';
+  });
+  $('budgetList').innerHTML = html || '<p class="note">まだ記録がありません。</p>';
+  $('recurringList').innerHTML = store.recurring.length
+    ? store.recurring.map(r => '<div class="brow"><div class="bhead"><span>' + esc(r.name) + '（毎月' + r.day + '日）</span><span class="amt">' + yen(r.amount) + '</span></div><div class="bsub">' + esc(r.category) + ' ・ ' + esc(r.memo) + '</div></div>').join('')
+    : '<p class="note">固定費の登録はまだありません。</p>';
+  $('chips').innerHTML = store.favorites.map((f,i) => '<button class="chip" data-fav="' + i + '">' + esc(f.short || f.name) + ' ' + yen(f.amount) + '</button>').join('');
+  $('chipsEmpty').classList.toggle('hidden', store.favorites.length > 0);
+  document.querySelectorAll('[data-fav]').forEach(b => b.onclick = async () => {
+    const f = store.favorites[Number(b.dataset.fav)];
+    await persistAdd({ id:newId(), date:todayStr(), kind:f.kind || 'expense', amount:f.amount, category:f.category, payment:f.payment || 'card', memo:f.name });
+    renderAll();
+    alert((f.short || f.name) + ' を今日の日付で登録しました');
+  });
+}
+
+/* ---------- カレンダー ---------- */
+function renderCal(){
+  $('calMonthLabel').textContent = viewYear + '年' + (viewMonth+1) + '月';
+  const first = new Date(viewYear, viewMonth, 1);
+  const startDow = first.getDay();
+  const days = new Date(viewYear, viewMonth+1, 0).getDate();
+  let html = ['日','月','火','水','木','金','土'].map(d => '<div class="dow">' + d + '</div>').join('');
+  for(let i = 0; i < startDow; i++) html += '<div class="day empty"></div>';
+  for(let d = 1; d <= days; d++){
+    const ds = monthPrefix(viewYear, viewMonth) + '-' + pad(d);
+    const sum = store.tx.filter(t => t.date === ds && t.kind === 'expense').reduce((s,t) => s + t.amount, 0);
+    html += '<div class="day' + (ds === selDay ? ' sel' : '') + '" data-day="' + ds + '">' + d + (sum ? '<span class="sum">' + yen(sum) + '</span>' : '') + '</div>';
+  }
+  $('calGrid').innerHTML = html;
+  document.querySelectorAll('[data-day]').forEach(el => el.onclick = () => { selDay = el.dataset.day; renderCal(); });
+  renderDay();
+}
+function renderDay(){
+  $('dayTitle').textContent = selDay.replace(/-/g,'/') + ' の取引';
+  const list = store.tx.filter(t => t.date === selDay);
+  $('dayList').innerHTML = list.length
+    ? list.map(t => '<div class="txrow"><span class="m">' + esc(t.memo || '（メモなし）') + '<br><span class="c">' + esc(t.category) + ' ・ ' + (t.payment === 'card' ? 'クレカ' : 'その他') + (t.kind === 'income' ? ' ・ 収入' : '') + '</span></span><span class="a">' + yen(t.amount) + '</span><button data-edit="' + t.id + '">編集</button><button data-del="' + t.id + '">削除</button></div>').join('')
+    : '<p class="note">この日の取引はありません。</p>';
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openForm(b.dataset.edit));
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if(confirm('この取引を削除しますか？')){ await persistDelete(b.dataset.del); renderAll(); }
+  });
+}
+
+/* ---------- 追加・編集フォーム ---------- */
+function fillCategories(sel){ $('fCategory').innerHTML = CATEGORIES.map(c => '<option' + (c === sel ? ' selected' : '') + '>' + c + '</option>').join(''); }
+function openForm(id){
+  editId = id || null;
+  if(id){
+    const t = store.tx.find(x => String(x.id) === String(id));
+    if(!t) return;
+    $('formTitle').textContent = '取引を編集';
+    $('fDate').value = t.date; $('fKind').value = t.kind; $('fAmount').value = t.amount;
+    fillCategories(t.category); $('fPayment').value = t.payment; $('fMemo').value = t.memo;
+  } else {
+    $('formTitle').textContent = '取引を追加';
+    $('fDate').value = selDay; $('fKind').value = 'expense'; $('fAmount').value = '';
+    fillCategories('食費'); $('fPayment').value = 'card'; $('fMemo').value = '';
+  }
+  $('formCard').scrollIntoView({ behavior:'smooth' });
+}
+$('addOnDay').onclick = () => openForm(null);
+$('formCancel').onclick = () => { editId = null; $('formTitle').textContent = '取引を追加'; };
+$('formSave').onclick = async () => {
+  const amount = parseInt($('fAmount').value, 10);
+  if(!amount || amount < 0){ alert('金額を入れてください'); return; }
+  const data = { date: $('fDate').value || selDay, kind: $('fKind').value, amount: amount, category: $('fCategory').value, payment: $('fPayment').value, memo: $('fMemo').value };
+  if(editId){
+    const t = store.tx.find(x => String(x.id) === String(editId));
+    if(t){ Object.assign(t, data); await persistUpdate(t); }
+  } else {
+    await persistAdd(Object.assign({ id: newId() }, data));
+  }
+  editId = null; renderAll();
+};
+
+/* ---------- 簡易ルール式チャット入力（AIではない） ---------- */
+const KEYWORDS = [
+  [/たばこ|タバコ/, 'たばこ'],
+  [/タクシー|電車|バス|チャージ|交通/, '交通費'],
+  [/薬局|ドラッグ|洗剤|シャンプー|日用品/, '日用品'],
+  [/通販|服|スカート|ニット|靴/, '買い物'],
+  [/課金|ゲーム/, '課金'],
+  [/家賃/, '住居費'],
+  [/ガス|水道|電気/, '水道光熱費'],
+  [/スマホ|通信/, '通信費'],
+  [/サブスク/, 'サブスク'],
+  [/おにぎり|パン|コンビニ|ごはん|ラーメン|ドリンク|寿司|カップ|食/, '食費']
+];
+function parseChat(text){
+  const m = text.match(/(\d[\d,]*)\s*円/) || text.match(/(\d[\d,]*)\s*$/);
+  const amount = m ? parseInt(m[1].replace(/,/g,''), 10) : null;
+  const now = new Date(); let date = fmtDate(now);
+  if(/一昨日/.test(text)){ now.setDate(now.getDate()-2); date = fmtDate(now); }
+  else if(/昨日/.test(text)){ now.setDate(now.getDate()-1); date = fmtDate(now); }
+  let category = 'その他';
+  for(const [re,c] of KEYWORDS){ if(re.test(text)){ category = c; break; } }
+  const memo = text.replace(/(\d[\d,]*)\s*円/,'').replace(/昨日|一昨日|今日/g,'').replace(/で買った|買った|で/g,' ').trim() || text;
+  return { date:date, kind:'expense', amount:amount, category:category, payment:'card', memo:memo };
+}
+$('chatParse').onclick = () => {
+  const text = $('chatInput').value.trim(); if(!text) return;
+  pending = parseChat(text);
+  if(pending.amount === null){
+    $('confirmText').textContent = '金額が読み取れませんでした。金額（例：160円）を入れて、もう一度試してください。';
+    $('confirmBox').classList.add('show'); pending = null; return;
+  }
+  $('confirmText').innerHTML = 'この内容で登録しますか？<br>' + pending.date + ' ・ ' + esc(pending.category) + ' ・ ' + yen(pending.amount) + ' ・ クレカ<br>メモ：' + esc(pending.memo);
+  $('confirmBox').classList.add('show');
+};
+$('confirmSave').onclick = async () => {
+  if(!pending) return;
+  await persistAdd(Object.assign({ id: newId() }, pending));
+  pending = null; $('chatInput').value = ''; $('confirmBox').classList.remove('show'); renderAll();
+};
+$('confirmCancel').onclick = () => { pending = null; $('confirmBox').classList.remove('show'); };
+
+/* ---------- Export / Import ---------- */
+$('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(store, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'ledger-backup.json'; a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('importFile').onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  f.text().then(async txt => {
+    try{
+      const data = JSON.parse(txt);
+      if(!data.tx || !Array.isArray(data.tx)) throw 0;
+      data.tx = data.tx.map(t => ({ id: t.id || newId(), date:t.date, amount:Number(t.amount)||0, category:t.category||'その他', memo:t.memo||'', payment:t.payment||'card', kind:t.kind||'expense' }));
+      if(!Array.isArray(data.budgets)) data.budgets = JSON.parse(JSON.stringify(SEED_BUDGETS));
+      if(typeof data.budget !== 'number') data.budget = SEED_BUDGET;
+      if(!Array.isArray(data.favorites)) data.favorites = [];
+      if(!Array.isArray(data.recurring)) data.recurring = [];
+      store = data;
+      await persistReplaceAll();
+      renderAll(); alert('読み込みました');
+    }catch(err){ alert('読み込めませんでした。家計簿のExport JSONファイルを選んでください'); }
+  });
+};
+
+function renderAll(){ renderMain(); if(!$('viewCal').classList.contains('hidden')) renderCal(); }
+
+if(MODE === 'remote'){ initAuth(); } else { boot(); }
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
+</script>
+</body>
+</html>
