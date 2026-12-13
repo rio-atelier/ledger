@@ -153,7 +153,12 @@
   .barcol .bl{font-size:10.5px;color:#8A8CA3}
 
   /* ===== v15: 背景全体が水彩の世界＋すりガラスカード ===== */
-  body::before{content:'';position:fixed;inset:0;background:url('./bg.webp') center/cover no-repeat;z-index:-1}
+  body{--bgimg:url('./bg-home.webp')}
+  body[data-view="report"],body[data-view="cal"]{--bgimg:url('./bg-report.webp')}
+  body[data-view="history"]{--bgimg:url('./bg-history.webp')}
+  body[data-view="settings"],body[data-view="set-budget"],body[data-view="set-fav"],body[data-view="set-rec"],body[data-view="set-cat"],body[data-view="set-check"],body[data-view="set-backup"]{--bgimg:url('./bg-settings.webp')}
+  body[data-view="form"]{--bgimg:url('./bg-extra.webp')}
+  body::before{content:'';position:fixed;inset:0;background:var(--bgimg) center/cover no-repeat;z-index:-1}
   .card{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(9px) saturate(1.15);backdrop-filter:blur(9px) saturate(1.15);border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 18px rgba(110,140,190,.10)}
   .hero{height:auto;border:none;background:transparent;overflow:visible;margin-bottom:4px}
   .hero .bg{display:none}
@@ -415,7 +420,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v16</p>
+        <p class="note" style="margin-top:6px">アプリの版：v17</p>
       </div>
     </div>
 
@@ -737,6 +742,7 @@ if(MODE === 'remote'){
 /* ---------- 画面切り替え ---------- */
 const VIEWS = { main:'viewMain', cal:'viewCal', report:'viewReport', history:'viewHistory', budget:'viewBudget', form:'viewForm', settings:'viewSettings', 'set-budget':'viewSetBudget', 'set-fav':'viewSetFav', 'set-rec':'viewSetRec', 'set-cat':'viewSetCat', 'set-check':'viewSetCheck', 'set-backup':'viewSetBackup' };
 function show(view){
+  document.body.dataset.view = view;
   Object.keys(VIEWS).forEach(k => $(VIEWS[k]).classList.toggle('hidden', k !== view));
   const tab = view.indexOf('set-') === 0 ? 'settings' : (view === 'budget' ? 'main' : view);
   $('tabMain').classList.toggle('on', tab === 'main');
