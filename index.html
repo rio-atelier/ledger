@@ -74,6 +74,11 @@
   .txrow button{padding:4px 8px;font-size:11px;background:#fff;border:1px solid #CFCBE2;border-radius:4px;color:#62647C;cursor:pointer}
   .note{font-size:11px;color:#8A8CA3;line-height:1.6}
   .formgrid label{font-size:12px;color:#8A8CA3;display:block;margin-bottom:2px}
+  .edrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+  .edrow input,.edrow select{margin-bottom:0;padding:7px;font-size:13px}
+  .edrow .grow{flex:1}
+  .edrow button{padding:6px 9px;font-size:12px;background:#fff;border:1px solid #CFCBE2;border-radius:4px;color:#62647C;cursor:pointer;white-space:nowrap}
+  .edtitle{font-size:13px;font-weight:600;color:#4A4C66;margin:12px 0 6px}
   .hidden{display:none}
   .authbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8A8CA3;margin-bottom:10px}
   .linkbtn{background:none;border:none;color:#AAA3C9;font-size:12px;cursor:pointer;padding:6px 0 0;text-decoration:underline;font-family:inherit}
@@ -192,6 +197,87 @@
       </div>
     </div>
 
+    <div id="viewMain2">
+      <div class="card">
+        <p class="label">取引をさがす</p>
+        <input type="text" id="qText" placeholder="メモ・カテゴリで検索（例：ドリンク）">
+        <div class="edrow">
+          <select id="qCategory" class="grow"></select>
+          <select id="qPayment" class="grow"></select>
+          <select id="qKind" class="grow"><option value="">支出・収入すべて</option><option value="expense">支出のみ</option><option value="income">収入のみ</option></select>
+        </div>
+        <button class="main" id="qSearch" type="button">検索する</button>
+        <div id="qResults" style="margin-top:8px"></div>
+      </div>
+
+      <div class="card">
+        <p class="label">予算の編集</p>
+        <button class="ghost" id="budEditBtn" type="button">予算を編集する</button>
+        <div id="budEditor" class="hidden" style="margin-top:10px">
+          <div class="edrow"><span class="grow">月の合計予算</span><input type="number" id="budTotal" style="width:130px"></div>
+          <div id="budRows"></div>
+          <p class="edtitle">予算を追加</p>
+          <div class="edrow">
+            <select id="budNewCat" class="grow"></select>
+            <input type="number" id="budNewAmt" placeholder="金額" style="width:100px">
+            <select id="budNewKind" style="width:120px"><option value="managed">予算</option><option value="fixed">固定費（目安）</option><option value="reserve">予備枠（目安）</option></select>
+            <button id="budAdd" type="button">追加</button>
+          </div>
+          <button class="main" id="budSave" type="button">予算を保存</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="label">よく買うものの編集</p>
+        <div id="favRows"></div>
+        <p class="edtitle">新しく追加</p>
+        <div class="edrow">
+          <input type="text" id="favNewName" class="grow" placeholder="名前（例：カレーパン）">
+          <input type="number" id="favNewAmt" placeholder="金額" style="width:90px">
+        </div>
+        <div class="edrow">
+          <select id="favNewCat" class="grow"></select>
+          <select id="favNewPay" class="grow"></select>
+          <button id="favAdd" type="button">追加</button>
+        </div>
+        <button class="main" id="favSave" type="button">保存する</button>
+      </div>
+
+      <div class="card">
+        <p class="label">固定費・定期の編集</p>
+        <div id="recRows"></div>
+        <p class="edtitle">新しく追加</p>
+        <div class="edrow">
+          <input type="text" id="recNewName" class="grow" placeholder="名前（例：家賃）">
+          <input type="number" id="recNewDay" placeholder="日" style="width:60px">
+          <input type="number" id="recNewAmt" placeholder="金額" style="width:100px">
+        </div>
+        <div class="edrow">
+          <select id="recNewCat" class="grow"></select>
+          <input type="text" id="recNewMemo" class="grow" placeholder="メモ（任意）">
+          <button id="recAdd" type="button">追加</button>
+        </div>
+        <button class="main" id="recSave" type="button">保存する</button>
+      </div>
+
+      <div class="card">
+        <p class="label">カテゴリの編集</p>
+        <div id="catRows"></div>
+        <p class="edtitle">カテゴリを追加</p>
+        <div class="edrow">
+          <input type="text" id="catNew" class="grow" placeholder="新しいカテゴリ名">
+          <button id="catAdd" type="button">追加</button>
+        </div>
+        <p class="note" style="margin-top:6px">名前を変更すると、過去の記録・予算・よく買うもの・固定費もすべて新しい名前になります。</p>
+      </div>
+
+      <div class="card">
+        <p class="label">データの点検</p>
+        <button class="ghost" id="checkBtn" type="button">点検する</button>
+        <div id="checkResults" style="margin-top:8px"></div>
+      </div>
+    </div>
+
     <div id="viewCal" class="hidden">
       <div class="card">
         <div class="monthnav">
@@ -271,7 +357,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const $ = id => document.getElementById(id);
 
 /* ---------- 状態 ---------- */
-function defaultStore(){ return { tx: [], budgets: JSON.parse(JSON.stringify(SEED_BUDGETS)), budget: SEED_BUDGET, favorites: [], recurring: [] }; }
+function defaultStore(){ return { tx: [], budgets: JSON.parse(JSON.stringify(SEED_BUDGETS)), budget: SEED_BUDGET, favorites: [], recurring: [], categories: CATEGORIES.slice() }; }
+function allCategories(){ return (store.categories && store.categories.length) ? store.categories : CATEGORIES; }
 let store = defaultStore();
 const now0 = new Date();
 let viewYear = now0.getFullYear(), viewMonth = now0.getMonth();
@@ -321,7 +408,7 @@ if (USE_REMOTE) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KE
 
 function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
 function loadLocal(){
-  try{ const raw = localStorage.getItem(KEY); if(raw){ const d = JSON.parse(raw); if(d && Array.isArray(d.tx)){ store = d; return; } } }catch(e){}
+  try{ const raw = localStorage.getItem(KEY); if(raw){ const d = JSON.parse(raw); if(d && Array.isArray(d.tx)){ store = d; if(!store.categories) store.categories = CATEGORIES.slice(); return; } } }catch(e){}
   store = defaultStore(); saveLocal();
 }
 
@@ -336,7 +423,8 @@ async function remoteLoadAll(){
     budgets: Array.isArray(kv.budgets) ? kv.budgets : JSON.parse(JSON.stringify(SEED_BUDGETS)),
     budget: typeof kv.budget === 'number' ? kv.budget : SEED_BUDGET,
     favorites: Array.isArray(kv.favorites) ? kv.favorites : [],
-    recurring: Array.isArray(kv.recurring) ? kv.recurring : []
+    recurring: Array.isArray(kv.recurring) ? kv.recurring : [],
+    categories: (Array.isArray(kv.categories) && kv.categories.length) ? kv.categories : CATEGORIES.slice()
   };
   // 初回ログイン時（設定がまだ無い）だけ、予算の初期設定を保存する
   if(!s.data || s.data.length === 0) await remoteSaveSettings();
@@ -347,7 +435,8 @@ async function remoteSaveSettings(){
     { user_id: sbUser.id, key:'budgets',   value: store.budgets },
     { user_id: sbUser.id, key:'budget',    value: store.budget },
     { user_id: sbUser.id, key:'favorites', value: store.favorites },
-    { user_id: sbUser.id, key:'recurring', value: store.recurring }
+    { user_id: sbUser.id, key:'recurring', value: store.recurring },
+    { user_id: sbUser.id, key:'categories', value: store.categories || CATEGORIES }
   ];
   const r = await sb.from('settings').upsert(rows, { onConflict: 'user_id,key' });
   if(r.error) alert('設定の保存に失敗しました: ' + r.error.message);
@@ -409,7 +498,7 @@ async function boot(){
   if(MODE === 'remote'){
     if(!sbUser){ $('viewAuth').classList.remove('hidden'); $('viewApp').classList.add('hidden'); return; }
     $('viewAuth').classList.add('hidden'); $('viewApp').classList.remove('hidden');
-    $('authBar').classList.remove('hidden'); $('authUser').textContent = sbUser.email || '';
+    $('authBar').classList.remove('hidden'); $('authUser').textContent = '🐰🤍';
     try{ await remoteLoadAll(); }catch(e){ alert('データの読み込みに失敗しました: ' + e.message); }
     renderAll();
   } else {
@@ -456,6 +545,7 @@ if(MODE === 'remote'){
 /* ---------- 画面切り替え ---------- */
 function show(view){
   $('viewMain').classList.toggle('hidden', view !== 'main');
+  $('viewMain2').classList.toggle('hidden', view !== 'main');
   $('viewCal').classList.toggle('hidden', view !== 'cal');
   $('tabMain').classList.toggle('on', view === 'main');
   $('tabCal').classList.toggle('on', view === 'cal');
@@ -514,7 +604,180 @@ function renderMain(){
     renderAll();
     alert((f.short || f.name) + ' を今日の日付で登録しました');
   });
+  renderFavEditor(); renderRecEditor(); renderCatEditor(); fillSearchFilters();
 }
+
+/* ---------- メンテナンス（検索・編集・点検） ---------- */
+function catOpts(sel){ return allCategories().map(c => '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>').join(''); }
+function fillSearchFilters(){
+  const cur = $('qCategory').value;
+  $('qCategory').innerHTML = '<option value="">カテゴリすべて</option>' + allCategories().map(c => '<option' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  $('qPayment').innerHTML = '<option value="">支払いすべて</option>' + Object.keys(PAYMENTS).map(k => '<option value="' + k + '">' + PAYMENTS[k] + '</option>').join('');
+}
+function txRowHtml(t){
+  return '<div class="txrow"><span class="m">' + esc(t.date.replace(/-/g,'/')) + ' ' + esc(t.memo || '（メモなし）') + '<br><span class="c">' + esc(t.category) + ' ・ ' + payLabel(t.payment) + (t.kind === 'income' ? ' ・ 収入' : '') + '</span></span><span class="a">' + yen(t.amount) + '</span><button data-edit="' + t.id + '">編集</button><button data-del="' + t.id + '">削除</button></div>';
+}
+function bindTxButtons(scope){
+  scope.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { show('cal'); openForm(b.dataset.edit); });
+  scope.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if(confirm('この取引を削除しますか？')){ await persistDelete(b.dataset.del); renderAll(); runSearch(); if($('checkResults').innerHTML) runChecks(); }
+  });
+}
+function runSearch(){
+  const q = $('qText').value.trim(), cat = $('qCategory').value, pay = $('qPayment').value, kind = $('qKind').value;
+  let list = store.tx.slice().sort((a,b) => b.date.localeCompare(a.date));
+  if(q) list = list.filter(t => (t.memo || '').indexOf(q) >= 0 || t.category.indexOf(q) >= 0);
+  if(cat) list = list.filter(t => t.category === cat);
+  if(pay) list = list.filter(t => normPay(t.payment) === pay);
+  if(kind) list = list.filter(t => t.kind === kind);
+  $('qResults').innerHTML = '<p class="bsub">' + list.length + '件見つかりました' + (list.length > 100 ? '（新しい順に100件まで表示）' : '') + '</p>' + list.slice(0,100).map(txRowHtml).join('');
+  bindTxButtons($('qResults'));
+}
+$('qSearch').onclick = runSearch;
+
+/* 予算の編集 */
+function syncBudgetEditor(){
+  document.querySelectorAll('[data-bi]').forEach(el => {
+    const b = store.budgets[Number(el.dataset.bi)]; if(!b) return;
+    if(el.dataset.bf === 'amount') b.amount = Number(el.value) || 0; else b.kind = el.value;
+  });
+  const t = Number($('budTotal').value); if(isFinite(t)) store.budget = t;
+}
+function renderBudgetEditor(){
+  $('budTotal').value = store.budget;
+  $('budRows').innerHTML = store.budgets.map((b,i) =>
+    '<div class="edrow"><span class="grow">' + esc(b.category) + '</span>' +
+    '<input type="number" data-bi="' + i + '" data-bf="amount" value="' + b.amount + '" style="width:110px">' +
+    '<select data-bi="' + i + '" data-bf="kind" style="width:128px">' +
+    '<option value="managed"' + (b.kind === 'managed' ? ' selected' : '') + '>予算</option>' +
+    '<option value="fixed"' + (b.kind === 'fixed' ? ' selected' : '') + '>固定費（目安）</option>' +
+    '<option value="reserve"' + (b.kind === 'reserve' ? ' selected' : '') + '>予備枠（目安）</option></select>' +
+    '<button data-bdel="' + i + '">削除</button></div>').join('');
+  $('budNewCat').innerHTML = catOpts();
+  document.querySelectorAll('[data-bdel]').forEach(b => b.onclick = () => { syncBudgetEditor(); store.budgets.splice(Number(b.dataset.bdel), 1); renderBudgetEditor(); });
+}
+$('budEditBtn').onclick = () => { $('budEditor').classList.toggle('hidden'); renderBudgetEditor(); };
+$('budAdd').onclick = () => {
+  syncBudgetEditor();
+  const c = $('budNewCat').value, a = Number($('budNewAmt').value) || 0;
+  if(store.budgets.some(b => b.category === c)){ alert('そのカテゴリの予算は既にあります'); return; }
+  store.budgets.push({ category: c, amount: a, kind: $('budNewKind').value });
+  renderBudgetEditor();
+};
+$('budSave').onclick = async () => { syncBudgetEditor(); await persistSettings(); renderAll(); alert('予算を保存しました'); };
+
+/* よく買うものの編集 */
+function syncFavEditor(){
+  document.querySelectorAll('[data-fi]').forEach(el => {
+    const f = store.favorites[Number(el.dataset.fi)]; if(!f) return;
+    if(el.dataset.ff === 'amount') f.amount = Number(el.value) || 0; else f[el.dataset.ff] = el.value;
+    if(el.dataset.ff === 'name') f.short = el.value;
+  });
+}
+function renderFavEditor(){
+  $('favRows').innerHTML = store.favorites.length ? store.favorites.map((f,i) =>
+    '<div class="edrow"><input type="text" class="grow" data-fi="' + i + '" data-ff="name" value="' + esc(f.name) + '">' +
+    '<input type="number" data-fi="' + i + '" data-ff="amount" value="' + f.amount + '" style="width:95px">' +
+    '<select data-fi="' + i + '" data-ff="category" style="width:108px">' + catOpts(f.category) + '</select>' +
+    '<select data-fi="' + i + '" data-ff="payment" style="width:118px">' + payOpts(f.payment || 'rakuten_card') + '</select>' +
+    '<button data-fdel="' + i + '">削除</button></div>').join('') : '<p class="note">まだ登録がありません。</p>';
+  $('favNewCat').innerHTML = catOpts('食費');
+  $('favNewPay').innerHTML = payOpts('rakuten_card');
+  document.querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => { syncFavEditor(); store.favorites.splice(Number(b.dataset.fdel), 1); renderFavEditor(); });
+}
+$('favAdd').onclick = () => {
+  syncFavEditor();
+  const name = $('favNewName').value.trim(), amt = Number($('favNewAmt').value) || 0;
+  if(!name || !amt){ alert('名前と金額を入れてください'); return; }
+  store.favorites.push({ name: name, short: name, amount: amt, category: $('favNewCat').value, payment: $('favNewPay').value, kind: 'expense' });
+  $('favNewName').value = ''; $('favNewAmt').value = '';
+  renderFavEditor();
+};
+$('favSave').onclick = async () => { syncFavEditor(); await persistSettings(); renderAll(); alert('よく買うものを保存しました'); };
+
+/* 固定費・定期の編集 */
+function syncRecEditor(){
+  document.querySelectorAll('[data-ri]').forEach(el => {
+    const r = store.recurring[Number(el.dataset.ri)]; if(!r) return;
+    if(el.dataset.rf === 'amount' || el.dataset.rf === 'day') r[el.dataset.rf] = Number(el.value) || 0; else r[el.dataset.rf] = el.value;
+  });
+}
+function renderRecEditor(){
+  $('recRows').innerHTML = store.recurring.length ? store.recurring.map((r,i) =>
+    '<div class="edrow"><input type="text" class="grow" data-ri="' + i + '" data-rf="name" value="' + esc(r.name) + '">' +
+    '<input type="number" data-ri="' + i + '" data-rf="day" value="' + r.day + '" style="width:58px">' +
+    '<input type="number" data-ri="' + i + '" data-rf="amount" value="' + r.amount + '" style="width:100px">' +
+    '<select data-ri="' + i + '" data-rf="category" style="width:108px">' + catOpts(r.category) + '</select>' +
+    '<button data-rdel="' + i + '">削除</button></div>').join('') : '<p class="note">まだ登録がありません。</p>';
+  $('recNewCat').innerHTML = catOpts('住居費');
+  document.querySelectorAll('[data-rdel]').forEach(b => b.onclick = () => { syncRecEditor(); store.recurring.splice(Number(b.dataset.rdel), 1); renderRecEditor(); });
+}
+$('recAdd').onclick = () => {
+  syncRecEditor();
+  const name = $('recNewName').value.trim(), day = Number($('recNewDay').value) || 0, amt = Number($('recNewAmt').value) || 0;
+  if(!name || !day || !amt){ alert('名前・日・金額を入れてください'); return; }
+  store.recurring.push({ name: name, day: day, amount: amt, category: $('recNewCat').value, memo: $('recNewMemo').value.trim() });
+  $('recNewName').value = ''; $('recNewDay').value = ''; $('recNewAmt').value = ''; $('recNewMemo').value = '';
+  renderRecEditor();
+};
+$('recSave').onclick = async () => { syncRecEditor(); await persistSettings(); renderAll(); alert('固定費を保存しました'); };
+
+/* カテゴリの編集 */
+function renderCatEditor(){
+  $('catRows').innerHTML = allCategories().map((c,i) =>
+    '<div class="edrow"><span class="grow">' + esc(c) + '</span><input type="text" data-ci="' + i + '" placeholder="新しい名前" style="width:140px"><button data-cren="' + i + '">変更</button></div>').join('');
+  document.querySelectorAll('[data-cren]').forEach(b => b.onclick = () => renameCategory(Number(b.dataset.cren)));
+}
+async function renameCategory(i){
+  const oldName = allCategories()[i];
+  const inp = document.querySelector('input[data-ci="' + i + '"]');
+  const newName = (inp.value || '').trim();
+  if(!newName || newName === oldName) return;
+  if(allCategories().indexOf(newName) >= 0){ alert('同じ名前のカテゴリが既にあります'); return; }
+  if(!confirm('カテゴリ「' + oldName + '」を「' + newName + '」に変更します。過去の記録・予算・よく買うもの・固定費もすべて変わります。')) return;
+  if(!store.categories || !store.categories.length) store.categories = CATEGORIES.slice();
+  store.categories[i] = newName;
+  store.tx.forEach(t => { if(t.category === oldName) t.category = newName; });
+  store.budgets.forEach(b => { if(b.category === oldName) b.category = newName; });
+  store.favorites.forEach(f => { if(f.category === oldName) f.category = newName; });
+  store.recurring.forEach(r => { if(r.category === oldName) r.category = newName; });
+  if(MODE === 'remote'){
+    const r = await sb.from('transactions').update({ category: newName }).eq('category', oldName);
+    if(r.error){ alert('変更に失敗しました: ' + r.error.message); return; }
+  } else saveLocal();
+  await persistSettings();
+  renderAll();
+  alert('カテゴリ名を変更しました');
+}
+$('catAdd').onclick = async () => {
+  const n = $('catNew').value.trim();
+  if(!n) return;
+  if(allCategories().indexOf(n) >= 0){ alert('そのカテゴリは既にあります'); return; }
+  if(!store.categories || !store.categories.length) store.categories = CATEGORIES.slice();
+  store.categories.push(n);
+  await persistSettings();
+  $('catNew').value = '';
+  renderAll();
+};
+
+/* データの点検 */
+function runChecks(){
+  const out = [];
+  const others = store.tx.filter(t => normPay(t.payment) === 'other' && t.payment === 'other');
+  out.push('<p class="edtitle">支払いが「その他」のまま：' + others.length + '件</p>' + others.map(txRowHtml).join(''));
+  const groups = {};
+  store.tx.forEach(t => { const k = [t.date, t.amount, t.category, t.memo, t.kind].join('|'); (groups[k] = groups[k] || []).push(t); });
+  const dups = Object.keys(groups).map(k => groups[k]).filter(g => g.length > 1);
+  out.push('<p class="edtitle">重複かも（同じ日・金額・内容）：' + dups.length + '組</p>' + dups.map(g => g.map(txRowHtml).join('')).join(''));
+  const zeros = store.tx.filter(t => !t.amount);
+  out.push('<p class="edtitle">金額が0円：' + zeros.length + '件</p>' + zeros.map(txRowHtml).join(''));
+  const known = allCategories();
+  const unknown = store.tx.filter(t => known.indexOf(t.category) < 0);
+  out.push('<p class="edtitle">カテゴリ一覧に無いもの：' + unknown.length + '件</p>' + unknown.slice(0,50).map(txRowHtml).join(''));
+  $('checkResults').innerHTML = out.join('');
+  bindTxButtons($('checkResults'));
+}
+$('checkBtn').onclick = runChecks;
 
 /* ---------- カレンダー ---------- */
 function renderCal(){
@@ -546,7 +809,7 @@ function renderDay(){
 }
 
 /* ---------- 追加・編集フォーム ---------- */
-function fillCategories(sel){ $('fCategory').innerHTML = CATEGORIES.map(c => '<option' + (c === sel ? ' selected' : '') + '>' + c + '</option>').join(''); }
+function fillCategories(sel){ $('fCategory').innerHTML = allCategories().map(c => '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>').join(''); }
 function openForm(id){
   editId = id || null;
   if(id){
@@ -690,7 +953,7 @@ async function callAiParse(text, withImage){
   const payload = {
     text: text || '',
     context: {
-      categories: CATEGORIES.slice(),
+      categories: allCategories().slice(),
       favorites: store.favorites.map(f => ({ name:f.name, amount:f.amount, category:f.category })),
       today: todayStr()
     }
@@ -706,7 +969,8 @@ async function callAiParse(text, withImage){
   return { items: (data.items || []).map(aiItemToLocal), questions: Array.isArray(data.questions) ? data.questions : [] };
 }
 function categoryOptions(sel){
-  const list = CATEGORIES.indexOf(sel) >= 0 ? CATEGORIES : CATEGORIES.concat([sel]);
+  const base = allCategories();
+  const list = base.indexOf(sel) >= 0 ? base : base.concat([sel]);
   return list.map(c => '<option value="' + esc(c) + '"' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
 }
 function renderAiBox(){
