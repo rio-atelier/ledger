@@ -345,6 +345,10 @@
   .msg .ava img{width:100%;height:100%;object-fit:cover;display:block}
   .msg .mcol{display:flex;flex-direction:column;min-width:0}
   .msg .mname{font-size:11px;color:#8995AA;margin:0 0 2px 3px}
+
+  .prop .prow .dp-btn{flex:0 0 112px}
+  .prop .prow .dp-btn .dp-label{font-size:12.5px;text-align:center}
+  .prop .prow .pamt{flex:1 1 auto;min-width:48px}
 </style>
 </head>
 <body>
@@ -549,7 +553,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v64</p>
+        <p class="note" style="margin-top:6px">アプリの版：v65</p>
       </div>
     </div>
 
@@ -1366,7 +1370,9 @@ const KEYWORDS = [
   [/おにぎり|パン|コンビニ|ごはん|ラーメン|ドリンク|寿司|カップ|食/, '食費']
 ];
 function parseChat(text){
-  const m = text.match(/(\d[\d,]*)\s*円/) || text.match(/(\d[\d,]*)\s*$/);
+  const mYen = text.match(/(\d[\d,]*)\s*円/);
+  const mTrail = !mYen ? text.match(/(\d[\d,]*)\s*$/) : null;
+  const m = mYen || mTrail;
   let amount = m ? parseInt(m[1].replace(/,/g,''), 10) : null;
   const now = new Date(); let date = fmtDate(now);
   if(/一昨日/.test(text)){ now.setDate(now.getDate()-2); date = fmtDate(now); }
@@ -1379,6 +1385,7 @@ function parseChat(text){
   else if(/ゆうちょ/.test(text)) payment = 'yucho';
   else if(/現金/.test(text)) payment = 'cash';
   let memo = text.replace(/(\d[\d,]*)\s*円/,'').replace(/昨日|一昨日|今日/g,'').replace(/現金で払った|現金|で買った|買った|払った|で/g,' ').trim() || text;
+  if(mTrail){ const mm = memo.replace(/\d[\d,]*\s*$/,'').trim(); if(mm) memo = mm; }
   if(amount === null){
     // 金額の指定が無くても、「よく買うもの」の名前が入っていたらその金額を使う（個数があれば掛ける）
     const favs = (typeof store !== 'undefined' && store && store.favorites) || [];
