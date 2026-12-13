@@ -459,7 +459,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v22</p>
+        <p class="note" style="margin-top:6px">アプリの版：v23</p>
       </div>
     </div>
 
@@ -874,6 +874,10 @@ $('budgetCard').onclick = () => show('budget');
 $('budViewBack').onclick = () => show('main');
 $('budViewEdit').onclick = () => show('set-budget');
 $('budViewRec').onclick = () => show('set-rec');
+$('prevMonth1').onclick = () => { viewMonth--; if(viewMonth < 0){ viewMonth = 11; viewYear--; } renderAll(); };
+$('nextMonth1').onclick = () => { viewMonth++; if(viewMonth > 11){ viewMonth = 0; viewYear++; } renderAll(); };
+$('prevMonth2').onclick = () => { viewMonth--; if(viewMonth < 0){ viewMonth = 11; viewYear--; } renderAll(); renderCal(); };
+$('nextMonth2').onclick = () => { viewMonth++; if(viewMonth > 11){ viewMonth = 0; viewYear++; } renderAll(); renderCal(); };
 $('budViewPrev').onclick = () => { viewMonth--; if(viewMonth < 0){ viewMonth = 11; viewYear--; } renderAll(); renderBudgetFull(); };
 $('budViewNext').onclick = () => { viewMonth++; if(viewMonth > 11){ viewMonth = 0; viewYear++; } renderAll(); renderBudgetFull(); };
 
