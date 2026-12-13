@@ -513,7 +513,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v56</p>
+        <p class="note" style="margin-top:6px">アプリの版：v57</p>
       </div>
     </div>
 
@@ -1436,10 +1436,18 @@ function aiItemToLocal(it){
   const amount = Number(it.amount);
   return { date:date, kind:kind, amount:isFinite(amount) ? Math.round(amount) : 0, category:String(it.category || 'その他'), payment:payment, memo:String(it.memo || '') };
 }
+async function freshToken(force){
+  let sess = null;
+  try{ const r = await sb.auth.getSession(); sess = r && r.data ? r.data.session : null; }catch(e){}
+  const now = Math.floor(Date.now() / 1000);
+  if(force || !sess || !sess.access_token || (sess.expires_at && sess.expires_at - now < 120)){
+    try{ const rr = await sb.auth.refreshSession(); if(rr && rr.data && rr.data.session) sess = rr.data.session; }catch(e){}
+  }
+  return sess && sess.access_token ? sess.access_token : null;
+}
 async function callAiParse(text, withImage){
   if(MODE !== 'remote' || !sb) throw new Error('no-session');
-  const sess = await sb.auth.getSession();
-  const token = sess && sess.data && sess.data.session ? sess.data.session.access_token : null;
+  const token = await freshToken(false);
   if(!token) throw new Error('no-session');
   const payload = {
     text: text || '',
@@ -1450,11 +1458,16 @@ async function callAiParse(text, withImage){
     }
   };
   if(withImage && pendingImage){ payload.imageBase64 = pendingImage.base64; payload.imageMime = pendingImage.mime; }
-  const res = await fetch(SUPABASE_URL + '/functions/v1/ai-parse', {
+  const post = t => fetch(SUPABASE_URL + '/functions/v1/ai-parse', {
     method: 'POST',
-    headers: { 'Content-Type':'application/json', 'Authorization':'Bearer ' + token, 'apikey': SUPABASE_ANON_KEY },
+    headers: { 'Content-Type':'application/json', 'Authorization':'Bearer ' + t, 'apikey': SUPABASE_ANON_KEY },
     body: JSON.stringify(payload)
   });
+  let res = await post(token);
+  if(res.status === 401){
+    const t2 = await freshToken(true);
+    if(t2 && t2 !== token) res = await post(t2);
+  }
   const data = await res.json().catch(() => null);
   if(!res.ok || !data) throw new Error((data && data.error) || ('HTTP ' + res.status));
   return { items: (data.items || []).map(aiItemToLocal), questions: Array.isArray(data.questions) ? data.questions : [] };
@@ -1567,7 +1580,7 @@ $('chatParse').onclick = async () => {
   }catch(e){
     closeAiBox();
     if(text){ showRuleConfirm(text); setAiNote('AI読み取りが使えなかったため、簡易ルールで読み取りました。'); }
-    else setAiNote('AI読み取りが使えませんでした。テキストでも入力してみてください。');
+    else setAiNote('AI読み取りが使えませんでした（' + (e && e.message && e.message !== 'no-session' ? e.message : 'ログインが切れている可能性があります') + '）。テキストでも入力してみてください。');
   }
   btn.disabled = false; btn.textContent = '読み取る';
   aiBusy = false;
