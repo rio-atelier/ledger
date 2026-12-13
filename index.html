@@ -315,9 +315,12 @@
               <div><div class="num" id="totExpense">¥0</div><div class="cap">支出</div></div>
               
             </div>
-            <p class="bsub" id="totBudgetLine" style="text-align:center"></p>
           </div>
           <div id="budgetRing" style="flex:none;text-align:center"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:2px">
+          <p class="bsub" id="totBudgetLine" style="margin:0"></p>
+          <div style="font-size:10px;color:#8A96B2;flex:none">今月の予算</div>
         </div>
       </div>
 
@@ -459,7 +462,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v24</p>
+        <p class="note" style="margin-top:6px">アプリの版：v25</p>
       </div>
     </div>
 
@@ -992,7 +995,7 @@ function renderMain(){
   $('budgetRing').innerHTML = '<svg width="70" height="70" viewBox="0 0 72 72"><circle cx="36" cy="36" r="26" fill="rgba(255,255,255,.55)" stroke="#DCE9FA" stroke-width="7"/>' +
     '<circle cx="36" cy="36" r="26" fill="none" stroke="#91A9D8" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (circ * pct / 100).toFixed(1) + ' ' + circ.toFixed(1) + '" transform="rotate(-90 36 36)"/>' +
     '<text x="36" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="#48577F">' + pct + '%</text></svg>' +
-    '<div style="font-size:10px;color:#8A96B2">今月の予算</div>';
+    '';
   const spent = {}; rows.filter(t => t.kind === 'expense').forEach(t => spent[t.category] = (spent[t.category]||0) + t.amount);
   let html = '';
   const budgeted = new Set();
