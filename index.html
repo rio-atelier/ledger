@@ -351,14 +351,9 @@
   .prop .prow .pamt{flex:1 1 auto;min-width:48px}
 
   body.kb #tabbar{display:none}
-  body[data-view="form"]{overflow:hidden}
   body[data-view="form"] #tabbar{display:none}
-  body[data-view="form"] #viewForm{display:flex;flex-direction:column;height:var(--vvh,100dvh);overflow:hidden}
-  body[data-view="form"] #panelChat{display:flex;flex-direction:column;flex:1;min-height:0}
-  body[data-view="form"] #chatCard{flex:1;display:flex;flex-direction:column;min-height:0}
-  body[data-view="form"] #chatLog{flex:1 1 auto;height:auto;max-height:none;min-height:0}
-  body[data-view="form"] #panelForm{flex:1;overflow-y:auto;min-height:0}
-  body.kb[data-view="form"] #chips,body.kb[data-view="form"] #chipsEmpty{display:none}
+  body.kb[data-view="form"] .chatrow{position:fixed;left:28px;right:28px;bottom:var(--kbb,0px);z-index:65;background:#FEFBFF;border:1px solid #DFE6F2;border-radius:16px;box-shadow:0 8px 24px rgba(110,140,190,.18);padding:8px}
+  body.kb[data-view="form"] #panelChat{padding-bottom:84px}
 </style>
 </head>
 <body>
@@ -563,7 +558,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v68</p>
+        <p class="note" style="margin-top:6px">アプリの版：v69</p>
       </div>
     </div>
 
@@ -1725,16 +1720,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){ naviga
     if(vv.height > maxVV) maxVV = vv.height;
     var open = (maxVV - vv.height) > 100;
     document.body.classList.toggle('kb', open);
-    document.documentElement.style.setProperty('--vvh', vv.height + 'px');
-    var vf = document.getElementById('viewForm');
-    if(vf){
-      if(document.body.dataset.view === 'form' && !vf.classList.contains('hidden')){
-        var top = vf.getBoundingClientRect().top;
-        vf.style.height = Math.max(300, Math.round(vv.height - top)) + 'px';
-      } else {
-        vf.style.height = '';
-      }
-    }
+    document.documentElement.style.setProperty('--kbb', Math.max(0, Math.round(maxVV - vv.height)) + 'px');
   }
   window.__syncKb = syncKb;
   window.addEventListener('orientationchange', function(){ maxVV = 0; setTimeout(syncKb, 300); });
