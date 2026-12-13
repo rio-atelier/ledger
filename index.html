@@ -234,6 +234,10 @@
   .pill.on{background:linear-gradient(180deg,#CDDDF7,#91ACDF);color:#fff;border-color:rgba(130,158,210,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 10px rgba(120,158,210,.28);text-shadow:0 1px 1px rgba(90,120,190,.25)}
   .seg{gap:0;background:linear-gradient(180deg,#D9E5F8,#E9F1FC);border:1px solid #C2D5F0;border-radius:999px;padding:3px;box-shadow:inset 0 2px 6px rgba(120,158,210,.22)}
   .seg .pill{background:transparent;border:none;box-shadow:none;color:#66779F;font-weight:500;min-height:36px;justify-content:center;text-align:center}
+  .catimg{width:32px;height:32px;object-fit:contain;flex:0 0 auto;margin-right:8px}
+  .catimg.sm{width:27px;height:27px;margin-right:6px}
+  .opbtn{background:none!important;border:none!important;box-shadow:none!important;padding:2px!important;min-height:0!important}
+  .opbtn img{width:31px;height:31px;display:block}
   .seg .pill.on{background:linear-gradient(180deg,#CDDDF7 0%,#AEC6EF 45%,#91ACDF 100%);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 3px 9px rgba(120,158,210,.35);text-shadow:0 1px 1px rgba(90,120,190,.25)}
   .chip{min-height:38px;border:1px solid #C4D4EF;background:linear-gradient(180deg,#FFFFFF,#F4F8FD);color:#3D4E78;font-weight:600;box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(120,158,210,.10)}
   .chip:active{background:#E7EFFB}
@@ -463,7 +467,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v34</p>
+        <p class="note" style="margin-top:6px">アプリの版：v35</p>
       </div>
     </div>
 
@@ -979,7 +983,8 @@ const CAT_STYLE = {
 };
 const CAT_FALLBACK = { bg:'#E8EAF0', fg:'#7C8199', chart:'#C6CAD8', icon: CAT_STYLE['その他'].icon };
 function catStyle(c){ return CAT_STYLE[c] || CAT_FALLBACK; }
-function catIcon(c, sm){ const st = catStyle(c); return '<span class="catico' + (sm ? ' sm' : '') + '" style="background:' + st.bg + ';color:' + st.fg + '">' + st.icon + '</span>'; }
+const CAT_IMG = {'食費':'food','たばこ':'tobacco','日用品':'daily','買い物':'shopping','交通費':'transport','課金':'gacha','サブスク':'subs','住居費':'housing','水道光熱費':'utilities','通信費':'telecom','服・美容':'fashion','遊び・趣味':'hobby','その他':'other','給与':'salary','ポイント獲得':'points','予備':'reserve'};
+function catIcon(c, sm){ if(CAT_IMG[c]) return '<img class="catimg' + (sm ? ' sm' : '') + '" src="icons/cat-' + CAT_IMG[c] + '.png" alt="">'; const st = catStyle(c); return '<span class="catico' + (sm ? ' sm' : '') + '" style="background:' + st.bg + ';color:' + st.fg + '">' + st.icon + '</span>'; }
 
 /* ---------- 管理画面 ---------- */
 function renderMain(){
@@ -1038,7 +1043,7 @@ function fillSearchFilters(){
   $('qPayment').innerHTML = '<option value="">支払い</option>' + Object.keys(PAYMENTS).map(k => '<option value="' + k + '">' + PAYMENTS[k] + '</option>').join('');
 }
 function txRowHtml(t){
-  return '<div class="txrow">' + catIcon(t.category, true) + '<span class="m">' + esc(t.date.replace(/-/g,'/')) + ' ' + esc(t.memo || '（メモなし）') + '<br><span class="c">' + esc(t.category) + ' ・ ' + payLabel(t.payment) + (t.kind === 'income' ? ' ・ 収入' : '') + '</span></span><span class="a">' + yen(t.amount) + '</span><button data-edit="' + t.id + '">編集</button><button data-del="' + t.id + '">削除</button></div>';
+  return '<div class="txrow">' + catIcon(t.category, true) + '<span class="m">' + esc(t.date.replace(/-/g,'/')) + ' ' + esc(t.memo || '（メモなし）') + '<br><span class="c">' + esc(t.category) + ' ・ ' + payLabel(t.payment) + (t.kind === 'income' ? ' ・ 収入' : '') + '</span></span><span class="a">' + yen(t.amount) + '</span><button class="opbtn" data-edit="' + t.id + '"><img src="icons/op-edit.png" alt="編集"></button><button class="opbtn" data-del="' + t.id + '"><img src="icons/op-del.png" alt="削除"></button></div>';
 }
 function bindTxButtons(scope, ret){
   scope.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { openForm(b.dataset.edit, ret || 'history'); });
@@ -1075,7 +1080,7 @@ function renderBudgetEditor(){
     '<option value="managed"' + (b.kind === 'managed' ? ' selected' : '') + '>予算</option>' +
     '<option value="fixed"' + (b.kind === 'fixed' ? ' selected' : '') + '>固定費（目安）</option>' +
     '<option value="reserve"' + (b.kind === 'reserve' ? ' selected' : '') + '>予備枠（目安）</option></select>' +
-    '<button data-bdel="' + i + '">削除</button></div>').join('');
+    '<button class="opbtn" data-bdel="' + i + '"><img src="icons/op-del.png" alt="削除"></button></div>').join('');
   $('budNewCat').innerHTML = catOpts();
   document.querySelectorAll('[data-bdel]').forEach(b => b.onclick = () => { syncBudgetEditor(); store.budgets.splice(Number(b.dataset.bdel), 1); renderBudgetEditor(); });
 }
@@ -1102,7 +1107,7 @@ function renderFavEditor(){
     '<div class="edrow"><input type="number" data-fi="' + i + '" data-ff="amount" value="' + f.amount + '" style="width:95px">' +
     '<select data-fi="' + i + '" data-ff="category" style="width:108px">' + catOpts(f.category) + '</select>' +
     '<select data-fi="' + i + '" data-ff="payment" style="width:118px">' + payOpts(f.payment || 'rakuten_card') + '</select>' +
-    '<button data-fdel="' + i + '">削除</button></div></div>').join('') : '<p class="note">まだ登録がありません。</p>';
+    '<button class="opbtn" data-fdel="' + i + '"><img src="icons/op-del.png" alt="削除"></button></div></div>').join('') : '<p class="note">まだ登録がありません。</p>';
   $('favNewCat').innerHTML = catOpts('食費');
   $('favNewPay').innerHTML = payOpts('rakuten_card');
   document.querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => { syncFavEditor(); store.favorites.splice(Number(b.dataset.fdel), 1); renderFavEditor(); });
@@ -1130,7 +1135,7 @@ function renderRecEditor(){
     '<div class="edrow"><input type="number" data-ri="' + i + '" data-rf="day" value="' + r.day + '" style="width:58px">' +
     '<input type="number" data-ri="' + i + '" data-rf="amount" value="' + r.amount + '" style="width:100px">' +
     '<select data-ri="' + i + '" data-rf="category" style="width:108px">' + catOpts(r.category) + '</select>' +
-    '<button data-rdel="' + i + '">削除</button></div></div>').join('') : '<p class="note">まだ登録がありません。</p>';
+    '<button class="opbtn" data-rdel="' + i + '"><img src="icons/op-del.png" alt="削除"></button></div></div>').join('') : '<p class="note">まだ登録がありません。</p>';
   $('recNewCat').innerHTML = catOpts('住居費');
   document.querySelectorAll('[data-rdel]').forEach(b => b.onclick = () => { syncRecEditor(); store.recurring.splice(Number(b.dataset.rdel), 1); renderRecEditor(); });
 }
@@ -1222,7 +1227,7 @@ function renderDay(){
   $('dayTitle').textContent = selDay.replace(/-/g,'/') + ' の取引';
   const list = store.tx.filter(t => t.date === selDay);
   $('dayList').innerHTML = list.length
-    ? list.map(t => '<div class="txrow"><span class="m">' + esc(t.memo || '（メモなし）') + '<br><span class="c">' + esc(t.category) + ' ・ ' + payLabel(t.payment) + (t.kind === 'income' ? ' ・ 収入' : '') + '</span></span><span class="a">' + yen(t.amount) + '</span><button data-edit="' + t.id + '">編集</button><button data-del="' + t.id + '">削除</button></div>').join('')
+    ? list.map(t => '<div class="txrow"><span class="m">' + esc(t.memo || '（メモなし）') + '<br><span class="c">' + esc(t.category) + ' ・ ' + payLabel(t.payment) + (t.kind === 'income' ? ' ・ 収入' : '') + '</span></span><span class="a">' + yen(t.amount) + '</span><button class="opbtn" data-edit="' + t.id + '"><img src="icons/op-edit.png" alt="編集"></button><button class="opbtn" data-del="' + t.id + '"><img src="icons/op-del.png" alt="削除"></button></div>').join('')
     : '<p class="note">この日の取引はありません。</p>';
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openForm(b.dataset.edit));
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
@@ -1422,7 +1427,7 @@ function renderAiBox(){
       '<div class="prow"><input type="date" class="pdate" data-f="date" value="' + esc(t.date) + '">' +
       '<input type="number" class="pamt" data-f="amount" inputmode="numeric" min="0" value="' + t.amount + '">' +
       '<select data-f="kind"><option value="expense"' + (t.kind === 'expense' ? ' selected' : '') + '>支出</option><option value="income"' + (t.kind === 'income' ? ' selected' : '') + '>収入</option></select>' +
-      '<button type="button" class="pdel" data-pdel="' + i + '">削除</button></div>' +
+      '<button type="button" class="opbtn" data-pdel="' + i + '"><img src="icons/op-del.png" alt="削除"></button></div>' +
       '<div class="prow"><select data-f="category">' + categoryOptions(t.category) + '</select>' +
       '<select data-f="payment">' + payOpts(t.payment) + '</select></div>' +
       '<div class="prow"><input type="text" data-f="memo" value="' + esc(t.memo) + '" placeholder="メモ"></div>' +
