@@ -220,6 +220,27 @@
   .badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#EBD5E0;color:#9A5570;font-size:11px;font-weight:700;vertical-align:1px}
   .badge.blue{background:#D6E3F6;color:#5A7BB8}
   .badge.lav{background:#DCD6F0;color:#6E639F}
+
+  /* ===== v19: Pearl Blue Bunny ボタン第2段階（光沢・トラック・サイズ体系） ===== */
+  button.main{background:linear-gradient(180deg,#CDDDF7 0%,#AEC6EF 42%,#91ACDF 100%);border:1px solid rgba(130,158,210,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -10px 16px rgba(96,128,196,.20),0 6px 14px rgba(120,158,210,.30);text-shadow:0 1px 1px rgba(90,120,190,.25)}
+  button.main:hover{filter:brightness(1.03)}
+  button.main:active{background:linear-gradient(180deg,#B8CBEE 0%,#9AB4E4 45%,#829ED2 100%);box-shadow:inset 0 2px 6px rgba(96,128,196,.30),0 2px 6px rgba(120,158,210,.25);transform:scale(.98)}
+  button.ghost{background:linear-gradient(180deg,#FFFFFF 0%,#F2F7FD 100%);border:1px solid #B9CBEA;color:#3D4E78;font-weight:600;box-shadow:inset 0 1px 0 #FFFFFF,0 3px 8px rgba(120,158,210,.14)}
+  button.ghost:hover{background:linear-gradient(180deg,#FFFFFF,#E7EFFB);border-color:#91ACDF}
+  button.ghost:active{background:#D6E3F6;box-shadow:inset 0 2px 5px rgba(120,158,210,.22);transform:scale(.98)}
+  button:disabled{background:#DFE6F2 !important;color:#93A1BC !important;border-color:transparent !important;box-shadow:none !important;text-shadow:none;cursor:default;transform:none !important;filter:none !important}
+  .pill{min-height:38px;border:1px solid #C4D4EF;background:linear-gradient(180deg,#FFFFFF,#F4F8FD);color:#42557F;font-weight:600;box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(120,158,210,.10)}
+  .pill.on{background:linear-gradient(180deg,#CDDDF7,#91ACDF);color:#fff;border-color:rgba(130,158,210,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 10px rgba(120,158,210,.28);text-shadow:0 1px 1px rgba(90,120,190,.25)}
+  .seg{gap:0;background:linear-gradient(180deg,#D9E5F8,#E9F1FC);border:1px solid #C2D5F0;border-radius:999px;padding:3px;box-shadow:inset 0 2px 6px rgba(120,158,210,.22)}
+  .seg .pill{background:transparent;border:none;box-shadow:none;color:#66779F;font-weight:500;min-height:36px}
+  .seg .pill.on{background:linear-gradient(180deg,#CDDDF7 0%,#AEC6EF 45%,#91ACDF 100%);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 3px 9px rgba(120,158,210,.35);text-shadow:0 1px 1px rgba(90,120,190,.25)}
+  .chip{min-height:38px;border:1px solid #C4D4EF;background:linear-gradient(180deg,#FFFFFF,#F4F8FD);color:#3D4E78;font-weight:600;box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(120,158,210,.10)}
+  .chip:active{background:#E7EFFB}
+  .monthnav button,#histPrev,#histNext{min-height:36px;border:1px solid #C4D4EF;background:linear-gradient(180deg,#FFFFFF,#F4F8FD);color:#3D4E78;font-weight:600;box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(120,158,210,.10)}
+  .txrow button,.edrow button{min-height:36px;padding:0 14px;border:1px solid #C4D4EF;background:linear-gradient(180deg,#FFFFFF,#F4F8FD);color:#42557F;font-weight:600;box-shadow:inset 0 1px 0 #fff,0 1px 4px rgba(120,158,210,.10)}
+  .txrow button:active,.edrow button:active{background:#E7EFFB}
+  #tabbar .addbtn{width:48px;height:48px;background:linear-gradient(180deg,#CDDDF7 0%,#AEC6EF 45%,#91ACDF 100%);border:2px solid #fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 7px 16px rgba(120,158,210,.40)}
+  .linkbtn{color:#6E8CC4;font-weight:600}
   .authbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8A8CA3;margin-bottom:10px}
   .linkbtn{background:none;border:none;color:#AAA3C9;font-size:12px;cursor:pointer;padding:6px 0 0;text-decoration:underline;font-family:inherit}
 </style>
@@ -265,7 +286,7 @@
 
     <div id="viewMain">
       <div class="hero"><div class="bg"></div><div class="txt"><h1>家計簿</h1><p class="sub">毎日の記録を、静かに。</p></div></div>
-      <div class="pills"><span class="pill on">管理画面</span><button class="pill" id="pillCal" type="button">カレンダーで見る</button></div>
+      <div class="pills seg"><span class="pill on">管理画面</span><button class="pill" id="pillCal" type="button">カレンダーで見る</button></div>
       <div class="card" id="chatCard">
         <p class="label">チャット風入力</p>
         <div class="chatrow">
@@ -458,7 +479,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v18</p>
+        <p class="note" style="margin-top:6px">アプリの版：v19</p>
       </div>
     </div>
 
@@ -469,7 +490,7 @@
           <span class="mlabel" id="repMonthLabel"></span>
           <button id="repNext" type="button">次の月 →</button>
         </div>
-        <div class="pills" style="margin-bottom:10px"><button class="pill on" id="repExp" type="button">支出</button><button class="pill" id="repInc" type="button">収入</button></div>
+        <div class="pills seg" style="margin-bottom:10px"><button class="pill on" id="repExp" type="button">支出</button><button class="pill" id="repInc" type="button">収入</button></div>
         <div class="rep-wrap"><div id="repDonut"></div><div class="legend" id="repLegend"></div></div>
       </div>
       <div class="card">
