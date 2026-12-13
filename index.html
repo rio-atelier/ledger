@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#F8F7FB">
 <title>家計簿</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -182,6 +184,42 @@
   html,body{overflow-x:hidden}
   #tabbar{left:10px;right:10px;bottom:10px;border:1px solid rgba(255,255,255,.75);border-radius:26px;box-shadow:0 8px 24px rgba(110,140,190,.18)}
   #viewApp{padding-bottom:104px}
+
+  /* ===== v18: Pearl Blue Bunny ボタンセット ===== */
+  button,.pill,.chip{font-family:'Noto Sans JP',sans-serif}
+  button.main{min-height:44px;padding:0 24px;border-radius:22px;background:linear-gradient(135deg,#B8CBEE,#91ACDF);color:#fff;border:1px solid transparent;font-weight:600;font-size:14px;box-shadow:0 4px 12px rgba(120,158,210,.18),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .08s,filter .15s,box-shadow .15s}
+  button.main:hover{filter:brightness(1.04)}
+  button.main:active{transform:scale(.97);filter:brightness(.97);box-shadow:0 2px 6px rgba(120,158,210,.18)}
+  button.main:disabled{background:#DFE6F2;color:#8A96B2;box-shadow:none;cursor:default;transform:none;filter:none}
+  button.ghost{min-height:44px;padding:0 20px;border-radius:22px;background:#F9FAFE;border:1px solid #DFE6F2;color:#48577F;font-weight:500;font-size:13.5px;box-shadow:0 2px 8px rgba(120,158,210,.10);transition:transform .08s,background .15s}
+  button.ghost:hover{background:#E7EFFB}
+  button.ghost:active{transform:scale(.97);background:#D6E3F6}
+  button.ghost:disabled{background:#F1F4F9;color:#B4BED2;box-shadow:none;cursor:default;transform:none}
+  .linkbtn{color:#829ED2;font-weight:500;padding:8px 14px;border-radius:999px;transition:background .15s,transform .08s}
+  .linkbtn:hover{background:#E7EFFB}
+  .linkbtn:active{transform:scale(.97);background:#D6E3F6}
+  .pill{min-height:36px;padding:0 18px;border-radius:999px;background:#F9FAFE;border:1px solid #DFE6F2;color:#5A6B96;font-weight:500;display:inline-flex;align-items:center;box-shadow:0 2px 6px rgba(120,158,210,.08);transition:transform .08s,background .15s}
+  button.pill:active{transform:scale(.97)}
+  .pill.on{background:linear-gradient(135deg,#B8CBEE,#91ACDF);color:#fff;border-color:transparent;font-weight:600;box-shadow:0 4px 10px rgba(120,158,210,.20)}
+  .chip{min-height:36px;padding:0 14px;border-radius:999px;background:#F9FAFE;border:1px solid #DFE6F2;color:#48577F;font-weight:500;box-shadow:0 2px 6px rgba(120,158,210,.08);transition:transform .08s,background .15s}
+  .chip:active{transform:scale(.96);background:#E7EFFB}
+  .monthnav button,#histPrev,#histNext{min-height:34px;padding:0 14px;border-radius:999px;background:#F9FAFE;border:1px solid #DFE6F2;color:#48577F;font-weight:500;box-shadow:0 2px 6px rgba(120,158,210,.08);transition:transform .08s,background .15s}
+  .monthnav button:active,#histPrev:active,#histNext:active{transform:scale(.96);background:#E7EFFB}
+  .txrow button,.edrow button{min-height:32px;padding:0 12px;border-radius:999px;background:#F9FAFE;border:1px solid #DFE6F2;color:#5A6B96;font-weight:500;box-shadow:0 1px 4px rgba(120,158,210,.08);transition:transform .08s,background .15s}
+  .txrow button:active,.edrow button:active{transform:scale(.95);background:#E7EFFB}
+  #tabbar .addbtn{background:linear-gradient(135deg,#B8CBEE,#91ACDF);box-shadow:0 6px 14px rgba(120,158,210,.35),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .08s}
+  #tabbar .addbtn:active{transform:scale(.94)}
+  input[type=checkbox],input[type=radio]{accent-color:#91ACDF;width:18px;height:18px;vertical-align:-3px}
+  .switch{position:relative;display:inline-block;width:48px;height:28px;flex:none}
+  .switch input{opacity:0;width:0;height:0}
+  .switch .track{position:absolute;inset:0;border-radius:999px;background:#DFE6F2;transition:background .2s;box-shadow:inset 0 1px 3px rgba(120,158,210,.25)}
+  .switch .track::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(120,158,210,.3);transition:left .2s}
+  .switch input:checked + .track{background:linear-gradient(135deg,#B8CBEE,#91ACDF)}
+  .switch input:checked + .track::after{left:23px}
+  .switch input:disabled + .track{opacity:.45}
+  .badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#EBD5E0;color:#9A5570;font-size:11px;font-weight:700;vertical-align:1px}
+  .badge.blue{background:#D6E3F6;color:#5A7BB8}
+  .badge.lav{background:#DCD6F0;color:#6E639F}
   .authbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8A8CA3;margin-bottom:10px}
   .linkbtn{background:none;border:none;color:#AAA3C9;font-size:12px;cursor:pointer;padding:6px 0 0;text-decoration:underline;font-family:inherit}
 </style>
@@ -420,7 +458,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v17</p>
+        <p class="note" style="margin-top:6px">アプリの版：v18</p>
       </div>
     </div>
 
@@ -1102,16 +1140,16 @@ $('catAdd').onclick = async () => {
 function runChecks(){
   const out = [];
   const others = store.tx.filter(t => normPay(t.payment) === 'other' && t.payment === 'other');
-  out.push('<p class="edtitle">支払いが「その他」のまま：' + others.length + '件</p>' + others.map(txRowHtml).join(''));
+  out.push('<p class="edtitle">支払いが「その他」のまま <span class="badge">' + others.length + '</span></p>' + others.map(txRowHtml).join(''));
   const groups = {};
   store.tx.forEach(t => { const k = [t.date, t.amount, t.category, t.memo, t.kind].join('|'); (groups[k] = groups[k] || []).push(t); });
   const dups = Object.keys(groups).map(k => groups[k]).filter(g => g.length > 1);
-  out.push('<p class="edtitle">重複かも（同じ日・金額・内容）：' + dups.length + '組</p>' + dups.map(g => g.map(txRowHtml).join('')).join(''));
+  out.push('<p class="edtitle">重複かも（同じ日・金額・内容） <span class="badge blue">' + dups.length + '</span></p>' + dups.map(g => g.map(txRowHtml).join('')).join(''));
   const zeros = store.tx.filter(t => !t.amount);
-  out.push('<p class="edtitle">金額が0円：' + zeros.length + '件</p>' + zeros.map(txRowHtml).join(''));
+  out.push('<p class="edtitle">金額が0円 <span class="badge">' + zeros.length + '</span></p>' + zeros.map(txRowHtml).join(''));
   const known = allCategories();
   const unknown = store.tx.filter(t => known.indexOf(t.category) < 0);
-  out.push('<p class="edtitle">カテゴリ一覧に無いもの：' + unknown.length + '件</p>' + unknown.slice(0,50).map(txRowHtml).join(''));
+  out.push('<p class="edtitle">カテゴリ一覧に無いもの <span class="badge lav">' + unknown.length + '</span></p>' + unknown.slice(0,50).map(txRowHtml).join(''));
   $('checkResults').innerHTML = out.join('');
   bindTxButtons($('checkResults'), 'set-check');
 }
