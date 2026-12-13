@@ -297,6 +297,18 @@
   input[type=text],input[type=number],input[type=date],input[type=month],input[type=search],input[type=email],input[type=password]{background:linear-gradient(180deg,#FFFFFF 0%,#F9FAFE 100%);border:1px solid #DFE6F2;border-radius:12px;color:#53627F;caret-color:#829ED2;box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 2px 5px rgba(131,158,210,.09),0 1px 2px rgba(131,158,210,.05)}
   input[type=text]::placeholder,input[type=number]::placeholder,input[type=date]::placeholder,input[type=month]::placeholder,input[type=search]::placeholder,input[type=email]::placeholder,input[type=password]::placeholder{color:#8995AA}
   input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,input[type=month]:focus,input[type=search]:focus,input[type=email]:focus,input[type=password]:focus{border-color:#829ED2;box-shadow:0 0 0 3px rgba(130,158,210,.16),inset 0 2px 5px rgba(131,158,210,.09);outline:none}
+  select.csel-native{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;border:0!important}
+  .csel-btn{display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer;font-family:inherit;background:linear-gradient(180deg,#FFFFFF 0%,#F9FAFE 100%);border:1px solid #DFE6F2;border-radius:12px;color:#53627F;box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 2px 5px rgba(131,158,210,.09),0 1px 2px rgba(131,158,210,.05)}
+  .csel-btn .csel-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .csel-btn .csel-chev{flex:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #829ED2;opacity:.85}
+  .csel-backdrop{position:fixed;inset:0;z-index:200;background:rgba(83,98,127,.06)}
+  .csel-menu{position:fixed;z-index:201;background:#FEFBFF;border:1px solid #DFE6F2;border-radius:14px;box-shadow:0 18px 40px rgba(83,98,127,.18),0 4px 12px rgba(131,158,210,.14);overflow-y:auto;padding:6px;animation:cselIn .16s ease}
+  @keyframes cselIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.csel-menu{animation:none}}
+  .csel-opt{display:flex;align-items:center;gap:8px;width:100%;padding:11px 12px;min-height:44px;border:0;background:transparent;color:#53627F;font-family:inherit;font-size:14px;text-align:left;border-radius:9px;cursor:pointer}
+  .csel-opt.sel{background:#E7EFFB;font-weight:600}
+  .csel-opt .csel-check{margin-left:auto;color:#829ED2;font-weight:700;visibility:hidden}
+  .csel-opt.sel .csel-check{visibility:visible}
 </style>
 </head>
 <body>
@@ -501,7 +513,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v55</p>
+        <p class="note" style="margin-top:6px">アプリの版：v56</p>
       </div>
     </div>
 
@@ -1590,6 +1602,61 @@ function renderAll(){ renderMain(); if(!$('viewCal').classList.contains('hidden'
 
 if(MODE === 'remote'){ initAuth(); } else { boot(); }
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
+</script>
+<script>
+(function(){
+  function label(sel){ var o=sel.options[sel.selectedIndex]; return o?o.textContent:''; }
+  function sync(btn){ var el=btn.querySelector('.csel-label'); if(el) el.textContent=label(btn._sel); }
+  function close(){ document.querySelectorAll('.csel-backdrop,.csel-menu').forEach(function(e){ e.remove(); }); }
+  function open(btn){
+    close(); sync(btn);
+    var sel=btn._sel, r=btn.getBoundingClientRect();
+    var bd=document.createElement('div'); bd.className='csel-backdrop';
+    bd.addEventListener('click', close);
+    var menu=document.createElement('div'); menu.className='csel-menu';
+    Array.prototype.forEach.call(sel.options, function(o){
+      var b=document.createElement('button'); b.type='button'; b.className='csel-opt'+(o.selected?' sel':'');
+      var t=document.createElement('span'); t.textContent=o.textContent; b.appendChild(t);
+      var c=document.createElement('span'); c.className='csel-check'; c.textContent='\u2713'; b.appendChild(c);
+      b.addEventListener('click', function(){
+        sel.value=o.value;
+        sel.dispatchEvent(new Event('input',{bubbles:true}));
+        sel.dispatchEvent(new Event('change',{bubbles:true}));
+        sync(btn); close();
+      });
+      menu.appendChild(b);
+    });
+    document.body.appendChild(bd); document.body.appendChild(menu);
+    var w=Math.min(Math.max(r.width,170), window.innerWidth-16);
+    menu.style.width=w+'px';
+    var left=Math.max(8, Math.min(r.left, window.innerWidth-w-8));
+    menu.style.left=left+'px';
+    var below=window.innerHeight-(r.bottom+6)-84, above=r.top-6-84;
+    if(below>=180 || below>=above){ menu.style.top=(r.bottom+6)+'px'; menu.style.maxHeight=Math.max(120, Math.min(320, below))+'px'; }
+    else { menu.style.maxHeight=Math.max(120, Math.min(320, above))+'px'; menu.style.bottom=(window.innerHeight-r.top+6)+'px'; }
+    var selEl=menu.querySelector('.csel-opt.sel'); if(selEl) selEl.scrollIntoView({block:'nearest'});
+  }
+  function enhance(sel){
+    if(sel._csel) return; sel._csel=true;
+    var btn=document.createElement('button'); btn.type='button';
+    btn.className=(sel.className?sel.className+' ':'')+'csel-btn';
+    var st=sel.getAttribute('style');
+    if(st){ var m=st.match(/width\s*:\s*([^;]+)/); if(m) btn.style.width=m[1]; }
+    var cs=getComputedStyle(sel);
+    btn.style.fontSize=cs.fontSize; btn.style.padding=cs.padding;
+    btn.innerHTML='<span class="csel-label"></span><span class="csel-chev"></span>';
+    sel.parentNode.insertBefore(btn, sel);
+    sel.classList.add('csel-native');
+    btn._sel=sel; sync(btn);
+    btn.addEventListener('click', function(e){ e.preventDefault(); open(btn); });
+  }
+  function all(root){ (root||document).querySelectorAll('select').forEach(enhance); }
+  document.addEventListener('pointerdown', function(){ document.querySelectorAll('.csel-btn').forEach(sync); }, true);
+  window.addEventListener('resize', close);
+  document.addEventListener('scroll', function(e){ if(!e.target.closest || !e.target.closest('.csel-menu')) close(); }, true);
+  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType===1){ if(n.tagName==='SELECT') enhance(n); else if(n.querySelectorAll) n.querySelectorAll('select').forEach(enhance); } }); }); }).observe(document.body,{childList:true,subtree:true});
+  all(document);
+})();
 </script>
 </body>
 </html>
