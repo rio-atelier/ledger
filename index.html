@@ -163,7 +163,7 @@
   body[data-view="settings"],body[data-view="set-budget"],body[data-view="set-fav"],body[data-view="set-rec"],body[data-view="set-cat"],body[data-view="set-check"],body[data-view="set-backup"]{--bgimg:url('./bg-settings.webp')}
   body[data-view="form"]{--bgimg:url('./bg-extra.webp')}
   body::before{content:'';position:fixed;inset:0;background:var(--bgimg) center/cover no-repeat;z-index:-1}
-  .card{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(9px) saturate(1.15);backdrop-filter:blur(9px) saturate(1.15);border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 18px rgba(110,140,190,.10)}
+  .card{background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 18px rgba(110,140,190,.10)}
   .hero{height:auto;border:none;background:transparent;overflow:visible;margin-bottom:4px}
   .hero .bg{display:none}
   .hero .txt{position:static;padding:8px 4px 0}
@@ -352,7 +352,7 @@
 
   body.kb #tabbar{display:none}
   body.kb[data-view="form"] .chatrow{position:fixed;left:28px;right:28px;bottom:0;z-index:65;background:#FEFBFF;border:1px solid #DFE6F2;border-radius:16px;box-shadow:0 8px 24px rgba(110,140,190,.18);padding:8px}
-  body.kb[data-view="form"] #chatCard{padding-bottom:76px;backdrop-filter:none;-webkit-backdrop-filter:none}
+  body.kb[data-view="form"] #chatCard{padding-bottom:76px}
   body.kb[data-view="form"] #panelChat{padding-bottom:84px}
 </style>
 </head>
@@ -558,7 +558,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v73</p>
+        <p class="note" style="margin-top:6px">アプリの版：v74</p>
       </div>
     </div>
 
