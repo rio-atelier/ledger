@@ -341,6 +341,10 @@
   .msg .bub .ptext{margin-bottom:6px}
   .msg .bub .prop{background:rgba(255,255,255,.72);border-radius:10px;padding:6px;margin-bottom:6px}
   .msg .bub .pactions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .msg .ava{width:32px;height:32px;padding:0;overflow:hidden;background:#E7EFFB}
+  .msg .ava img{width:100%;height:100%;object-fit:cover;display:block}
+  .msg .mcol{display:flex;flex-direction:column;min-width:0}
+  .msg .mname{font-size:11px;color:#8995AA;margin:0 0 2px 3px}
 </style>
 </head>
 <body>
@@ -545,7 +549,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v59</p>
+        <p class="note" style="margin-top:6px">アプリの版：v60</p>
       </div>
     </div>
 
@@ -1311,7 +1315,7 @@ function setInputMode(m){
   $('segManual').classList.toggle('on', m === 'manual');
   if(!editId) $('formHeadTitle').textContent = m === 'chat' ? '入力（チャット）' : '入力（ひとつずつ）';
 }
-$('segChat').onclick = () => setInputMode('chat');
+$('segChat').onclick = () => { setInputMode('chat'); rioGreet(); };
 $('segManual').onclick = () => setInputMode('manual');
 function openForm(id, ret){
   formReturn = ret || 'cal';
@@ -1362,7 +1366,7 @@ const KEYWORDS = [
 ];
 function parseChat(text){
   const m = text.match(/(\d[\d,]*)\s*円/) || text.match(/(\d[\d,]*)\s*$/);
-  const amount = m ? parseInt(m[1].replace(/,/g,''), 10) : null;
+  let amount = m ? parseInt(m[1].replace(/,/g,''), 10) : null;
   const now = new Date(); let date = fmtDate(now);
   if(/一昨日/.test(text)){ now.setDate(now.getDate()-2); date = fmtDate(now); }
   else if(/昨日/.test(text)){ now.setDate(now.getDate()-1); date = fmtDate(now); }
@@ -1505,7 +1509,7 @@ function sayMe(html){
 }
 function sayRio(html){
   const d = document.createElement('div'); d.className = 'msg rio';
-  d.innerHTML = '<div class="ava">🐰</div><div class="bub">' + html + '</div>';
+  d.innerHTML = '<div class="ava"><img src="assets/rio-face.webp" alt="璃央"></div><div class="mcol"><div class="mname">璃央</div><div class="bub">' + html + '</div></div>';
   $('chatLog').appendChild(d); chatScroll(); return d;
 }
 function rioGreet(){
@@ -1541,7 +1545,7 @@ function showProposalBubble(){
   const hasItems = chatCtx.items.length > 0, hasQ = chatCtx.questions.length > 0;
   const msg = sayRio('');
   const bub = msg.querySelector('.bub');
-  let html = '<div class="ptext">' + (hasItems ? 'この内容でどう？違ったら直してね。' : '確認させてね。') + '</div>';
+  let html = '<div class="ptext">' + (hasItems ? 'この内容でどう、お嬢？違ったら直してね。' : 'ちょっと確認させて、お嬢。') + '</div>';
   if(hasItems) html += '<div class="pitems">' + propRowsHtml(chatCtx.items) + '</div>';
   html += chatCtx.questions.map((q,qi) =>
     '<div class="qbox"><p class="qp">' + esc(q.prompt || '') + '</p><div class="chips">' +
@@ -1562,26 +1566,26 @@ function showProposalBubble(){
   });
   const saveBtn = bub.querySelector('[data-act="save"]');
   if(saveBtn) saveBtn.onclick = () => chatSave(bub);
-  bub.querySelector('[data-act="cancel"]').onclick = () => { chatCtx = null; sayRio('了解、やめとくね。'); };
+  bub.querySelector('[data-act="cancel"]').onclick = () => { chatCtx = null; sayRio('了解、お嬢。やめとくね。'); };
   chatScroll();
 }
 async function chatSave(bub){
   if(!chatCtx) return;
   syncChatRows(bub);
   const items = chatCtx.items.filter(t => t.amount > 0);
-  if(!items.length){ sayRio('金額が入ってる項目がないみたい。金額を入れてからもう一度押してね。'); return; }
+  if(!items.length){ sayRio('金額が入ってる項目がないみたい。金額を入れてからもう一度押してね、お嬢。'); return; }
   for(const t of items){
     await persistAdd({ id:newId(), date:t.date, kind:t.kind, amount:t.amount, category:t.category, payment:t.payment, memo:t.memo });
   }
   const names = items.map(t => esc(t.memo || t.category) + ' ' + yen(t.amount)).join('、');
   const total = items.reduce((a,t) => a + t.amount, 0);
   chatCtx = null; clearImage(); renderAll();
-  sayRio('登録したよ！<br>' + names + (items.length > 1 ? '<br>合計 ' + yen(total) + ' だね。' : ''));
+  sayRio('登録したよ、お嬢！<br>' + names + (items.length > 1 ? '<br>合計 ' + yen(total) + ' だね。' : ''));
 }
 async function chatFollowUp(followText){
   if(chatBusy || !chatCtx) return;
   chatBusy = true;
-  const waitMsg = sayRio('読み取るね、ちょっと待って…');
+  const waitMsg = sayRio('俺が読み取るね、ちょっと待ってて。');
   const kept = chatCtx.items.slice();
   const full = (chatCtx.text ? chatCtx.text + '\n' : '') + '追加の回答：' + followText;
   try{
@@ -1590,7 +1594,7 @@ async function chatFollowUp(followText){
     waitMsg.remove(); showProposalBubble();
   }catch(e){
     waitMsg.remove();
-    sayRio('ごめん、追加の確認ができなかった…。');
+    sayRio('ごめん、お嬢。追加の確認ができなかった…。');
   }
   chatBusy = false;
 }
@@ -1608,7 +1612,7 @@ $('chatParse').onclick = async () => {
       chatCtx.items[0].amount = parseInt(m[1].replace(/,/g,''), 10);
       chatCtx.awaitingAmount = false;
       showProposalBubble();
-    } else sayRio('金額が分からなかった…。数字で教えて？（例：500）');
+    } else sayRio('ごめん、金額が分からなかった。数字で教えて？（例：500）');
     return;
   }
   // AIからの質問への返事は、続きとして送る
@@ -1622,7 +1626,7 @@ $('chatParse').onclick = async () => {
     showProposalBubble(); return;
   }
   chatBusy = true;
-  const waitMsg = sayRio('読み取るね、ちょっと待って…');
+  const waitMsg = sayRio('俺が読み取るね、ちょっと待ってて。');
   try{
     const r = await callAiParse(text, true);
     waitMsg.remove();
@@ -1630,20 +1634,20 @@ $('chatParse').onclick = async () => {
     clearImage();
     if(!r.items.length && !r.questions.length){
       chatCtx = null;
-      sayRio('ごめん、うまく読み取れなかった…。書き方を変えるか、金額だけでも入れて試してみて。');
+      sayRio('ごめん、お嬢。うまく読み取れなかった…。書き方を変えるか、金額だけでも入れて試してみて。');
     } else showProposalBubble();
   }catch(e){
     waitMsg.remove();
     const authLike = !!e && !!e.message && (e.message.indexOf('ログイン') >= 0 || e.message === 'no-session');
-    if(authLike) sayRio('ごめん、ログインの期限が切れちゃってるみたい。一度アプリを開き直して、それでもダメなら入り直してみて。');
-    else sayRio('ごめん、今AIが使えないみたい（' + esc(e && e.message ? e.message : '接続エラー') + '）。');
+    if(authLike) sayRio('ごめん、お嬢。ログインの期限が切れちゃってるみたい。一度アプリを開き直して、それでもダメなら入り直してみて。');
+    else sayRio('ごめん、お嬢。今AIが使えないみたい（' + esc(e && e.message ? e.message : '接続エラー') + '）。');
     if(quick && quick.amount !== null){
       chatCtx = { text:text, items:[quick], questions:[] };
-      sayRio('代わりに簡易ルールで読み取ったよ。これでどう？');
+      sayRio('代わりに簡易ルールで読み取ったよ。これでどう、お嬢？');
       showProposalBubble();
     } else if(quick){
       chatCtx = { text:text, items:[quick], questions:[], awaitingAmount:true };
-      sayRio('「' + esc(quick.memo || text) + '」だね。金額だけ教えて？');
+      sayRio('「' + esc(quick.memo || text) + '」だね。金額だけ教えて、お嬢？');
     }
     clearImage();
   }
