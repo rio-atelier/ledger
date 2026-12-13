@@ -241,6 +241,15 @@
   .txrow button:active,.edrow button:active{background:#E7EFFB}
   #tabbar .addbtn{width:48px;height:48px;background:linear-gradient(180deg,#CDDDF7 0%,#AEC6EF 45%,#91ACDF 100%);border:2px solid #fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 7px 16px rgba(120,158,210,.40)}
   .linkbtn{color:#6E8CC4;font-weight:600}
+
+  /* ===== v20: ナビ素材アイコン ===== */
+  #tabbar button img.navic{width:38px;height:38px;object-fit:contain;display:block;margin:0 auto}
+  #tabbar button img.oi{display:none}
+  #tabbar button.on img.oi{display:block}
+  #tabbar button.on img.ni{display:none}
+  #tabbar .addbtn{background:none;border:none;box-shadow:none;width:52px;height:52px}
+  #tabbar .addbtn img.addic{width:52px;height:52px;object-fit:contain;display:block}
+  #tabbar .addbtn:active{transform:scale(.94)}
   .authbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8A8CA3;margin-bottom:10px}
   .linkbtn{background:none;border:none;color:#AAA3C9;font-size:12px;cursor:pointer;padding:6px 0 0;text-decoration:underline;font-family:inherit}
 </style>
@@ -479,7 +488,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v19</p>
+        <p class="note" style="margin-top:6px">アプリの版：v20</p>
       </div>
     </div>
 
@@ -557,11 +566,11 @@
     </div>
   </div>
     <nav id="tabbar" class="hidden">
-      <button id="tabMain" class="on" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg><span>ホーム</span></button>
-      <button id="tabReport" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 20v-6"/><path d="M12 20V6"/><path d="M18 20v-9"/></svg><span>レポート</span></button>
-      <div class="addwrap"><button class="addbtn" id="tabAdd" type="button">＋</button></div>
-      <button id="tabHistory" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3.5 6h.01"/><path d="M3.5 12h.01"/><path d="M3.5 18h.01"/></svg><span>履歴</span></button>
-      <button id="tabSettings" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1.5 14h5"/><path d="M9.5 8h5"/><path d="M17.5 16h5"/></svg><span>設定</span></button>
+      <button id="tabMain" class="on" type="button"><img class="navic ni" src="icons/nav-home.png" alt=""><img class="navic oi" src="icons/nav-home-on.png" alt=""><span>ホーム</span></button>
+      <button id="tabReport" type="button"><img class="navic ni" src="icons/nav-report.png" alt=""><img class="navic oi" src="icons/nav-report-on.png" alt=""><span>レポート</span></button>
+      <div class="addwrap"><button class="addbtn" id="tabAdd" type="button"><img class="addic" src="icons/nav-add.png" alt=""></button></div>
+      <button id="tabHistory" type="button"><img class="navic ni" src="icons/nav-history.png" alt=""><img class="navic oi" src="icons/nav-history-on.png" alt=""><span>履歴</span></button>
+      <button id="tabSettings" type="button"><img class="navic ni" src="icons/nav-settings.png" alt=""><img class="navic oi" src="icons/nav-settings-on.png" alt=""><span>設定</span></button>
     </nav>
   </div>
 
