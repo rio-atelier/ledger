@@ -264,6 +264,10 @@
   .bar i{background-image:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 55%)}
   .menurow:active{background:rgba(231,239,251,.55)}
   .catchip{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(131,158,210,.14)}
+  /* Pearl glass sample: home totals card only (v42) */
+  .pearl-sample{position:relative;overflow:hidden;background:linear-gradient(180deg,#FFFFFF 0%,#FDFEFF 30%,#FAFBFE 62%,#F5F8FC 100%);border:1px solid #D9E4F4;box-shadow:0 1px 2px rgba(137,149,170,.06),0 4px 10px rgba(131,158,210,.07),0 14px 30px rgba(131,158,210,.10),0 30px 60px rgba(131,158,210,.06),inset 0 1px 0 rgba(255,255,255,1),inset 1px 0 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(201,214,238,.55),inset -1px 0 0 rgba(214,227,246,.5),inset 0 0 0 1px rgba(255,255,255,.4)}
+  .pearl-sample::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,0) 32%),radial-gradient(260px 110px at 28% -10px,rgba(255,255,255,.65),rgba(255,255,255,0) 70%);pointer-events:none;z-index:0}
+  .pearl-sample>*{position:relative;z-index:1}
   .txrow{border-bottom:1px solid #EEF1F7;padding:9px 0}
   .brow{border-bottom:1px solid #EEF1F7}
   .menurow{border-bottom:1px solid #EEF1F7}
@@ -336,7 +340,7 @@
     <div id="viewMain">
       <div class="hero"><div class="bg"></div><div class="txt"><h1>家計簿</h1><p class="sub">毎日の記録を、静かに。</p></div></div>
 
-      <div class="card">
+      <div class="card pearl-sample">
         <div class="monthnav">
           <button id="prevMonth1">← 前の月</button>
           <span class="mlabel" id="mainMonthLabel"></span>
@@ -496,7 +500,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v41</p>
+        <p class="note" style="margin-top:6px">アプリの版：v42</p>
       </div>
     </div>
 
