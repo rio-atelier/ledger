@@ -151,6 +151,32 @@
   .barcol .bfill{width:70%;max-width:34px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#C3D4F0,#A8C3E8);min-height:2px}
   .barcol.cur .bfill{background:linear-gradient(180deg,#93A9D9,#7E97C4)}
   .barcol .bl{font-size:10.5px;color:#8A8CA3}
+
+  /* ===== v15: 背景全体が水彩の世界＋すりガラスカード ===== */
+  body::before{content:'';position:fixed;inset:0;background:url('./bg.webp') center/cover no-repeat;z-index:-1}
+  .card{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(9px) saturate(1.15);backdrop-filter:blur(9px) saturate(1.15);border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 18px rgba(110,140,190,.10)}
+  .hero{height:auto;border:none;background:transparent;overflow:visible;margin-bottom:4px}
+  .hero .bg{display:none}
+  .hero .txt{position:static;padding:8px 4px 0}
+  #tabbar{background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  input[type=text],input[type=number],input[type=date],input[type=email],input[type=password],select{background:rgba(255,255,255,.92)}
+  .cal .day{background:rgba(255,255,255,.72)}
+  .cal .day.sel{background:rgba(220,233,248,.9)}
+  .pill{background:rgba(255,255,255,.85)}
+  .pill.on{background:linear-gradient(135deg,#93A9D9,#B4C8EA)}
+  button.ghost{background:rgba(255,255,255,.85)}
+  .prop{background:rgba(255,255,255,.92)}
+  .confirm{background:rgba(242,247,253,.94)}
+  .chip{background:rgba(255,255,255,.85)}
+  /* ===== v16: 指示書パレット＋浮いたタブバー ===== */
+  body{color:#48577F}
+  .totals .num,.bhead,.txrow .nm{color:#48577F}
+  .note,.bsub,.totals .cap{color:#8A96B2}
+  button.main,.pill.on,#tabbar .addbtn{background:linear-gradient(135deg,#91A9D8,#B9CCEE)}
+  .bar i{background:#91A9D8}
+  html,body{overflow-x:hidden}
+  #tabbar{left:10px;right:10px;bottom:10px;border:1px solid rgba(255,255,255,.75);border-radius:26px;box-shadow:0 8px 24px rgba(110,140,190,.18)}
+  #viewApp{padding-bottom:104px}
   .authbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8A8CA3;margin-bottom:10px}
   .linkbtn{background:none;border:none;color:#AAA3C9;font-size:12px;cursor:pointer;padding:6px 0 0;text-decoration:underline;font-family:inherit}
 </style>
@@ -238,12 +264,17 @@
           <span class="mlabel" id="mainMonthLabel"></span>
           <button id="nextMonth1">次の月 →</button>
         </div>
-        <div class="totals">
-          <div><div class="num" id="totIncome">¥0</div><div class="cap">収入</div></div>
-          <div><div class="num" id="totExpense">¥0</div><div class="cap">支出</div></div>
-          <div><div class="num" id="totBalance">¥0</div><div class="cap">差し引き</div></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="flex:1">
+            <div class="totals">
+              <div><div class="num" id="totIncome">¥0</div><div class="cap">収入</div></div>
+              <div><div class="num" id="totExpense">¥0</div><div class="cap">支出</div></div>
+              <div><div class="num" id="totBalance">¥0</div><div class="cap">差し引き</div></div>
+            </div>
+            <p class="bsub" id="totBudgetLine" style="text-align:center"></p>
+          </div>
+          <div id="budgetRing" style="flex:none;text-align:center"></div>
         </div>
-        <p class="bsub" id="totBudgetLine" style="text-align:center"></p>
       </div>
 
       <div class="card" id="budgetCard" style="cursor:pointer">
@@ -384,7 +415,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v14</p>
+        <p class="note" style="margin-top:6px">アプリの版：v16</p>
       </div>
     </div>
 
@@ -826,7 +857,9 @@ function renderHistory(){
   $('histMonthLabel').textContent = histYear + '年' + (histMonth+1) + '月';
   const mp = monthPrefix(histYear, histMonth);
   const list = store.tx.filter(t => t.date.startsWith(mp)).slice().sort((a,b) => b.date.localeCompare(a.date));
-  $('histList').innerHTML = list.length ? list.map(txRowHtml).join('') : '<p class="note">この月の取引はありません。</p>';
+  let hh = '', lastD = '';
+  list.forEach(t => { if(t.date !== lastD){ lastD = t.date; hh += '<p class="label" style="margin:12px 0 4px">' + t.date.replace(/-/g,'/') + '</p>'; } hh += txRowHtml(t); });
+  $('histList').innerHTML = list.length ? hh : '<p class="note">この月の取引はありません。</p>';
   bindTxButtons($('histList'), 'history');
 }
 $('histPrev').onclick = () => { histMonth--; if(histMonth < 0){ histMonth = 11; histYear--; } renderHistory(); };
@@ -868,6 +901,12 @@ function renderMain(){
   $('totExpense').textContent = yen(exp);
   $('totBalance').textContent = yen(inc - exp);
   $('totBudgetLine').textContent = '月の予算 ' + yen(store.budget) + ' に対して支出 ' + yen(exp);
+  const pct = store.budget > 0 ? Math.min(100, Math.round(exp / store.budget * 100)) : 0;
+  const circ = 2 * Math.PI * 26;
+  $('budgetRing').innerHTML = '<svg width="70" height="70" viewBox="0 0 72 72"><circle cx="36" cy="36" r="26" fill="rgba(255,255,255,.55)" stroke="#DCE9FA" stroke-width="7"/>' +
+    '<circle cx="36" cy="36" r="26" fill="none" stroke="#91A9D8" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (circ * pct / 100).toFixed(1) + ' ' + circ.toFixed(1) + '" transform="rotate(-90 36 36)"/>' +
+    '<text x="36" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="#48577F">' + pct + '%</text></svg>' +
+    '<div style="font-size:10px;color:#8A96B2">今月の予算</div>';
   const spent = {}; rows.filter(t => t.kind === 'expense').forEach(t => spent[t.category] = (spent[t.category]||0) + t.amount);
   let html = '';
   const budgeted = new Set();
