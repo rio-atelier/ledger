@@ -244,6 +244,26 @@
   h1,.hero h1,.label,.sethead .ttl,.monthnav .mlabel{font-family:"Noto Serif JP","Hiragino Mincho ProN",serif;color:#53627F}
   .card>.label{font-size:15px;font-weight:600;letter-spacing:.05em;padding-bottom:0;border-bottom:none;margin-bottom:10px}
   .card>.label::after{content:'';display:block;width:100%;aspect-ratio:1415/55;margin-top:5px;background:url('assets/sep-line.png') center/100% 100% no-repeat}
+  /* Pearl depth across parts (v41) */
+  input[type=text],input[type=number],input[type=date],input[type=month],input[type=search],select,textarea{background:linear-gradient(180deg,#F3F6FC 0%,#FFFFFF 34%);box-shadow:inset 0 2px 5px rgba(131,158,210,.12),inset 0 -1px 0 rgba(255,255,255,.9);border-color:#DFE6F2}
+  .btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 5px rgba(90,120,180,.20),0 3px 8px rgba(131,158,210,.30),0 1px 2px rgba(131,158,210,.20)}
+  .btn:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 2px 5px rgba(90,120,180,.22),0 1px 3px rgba(131,158,210,.22)}
+  .btn.ghost{background:linear-gradient(180deg,#FFFFFF 0%,#F6F9FD 55%,#EDF2FA 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(220,226,236,.8),0 2px 6px rgba(131,158,210,.16)}
+  .btn.ghost:active{transform:translateY(1px);box-shadow:inset 0 2px 4px rgba(131,158,210,.14),0 1px 2px rgba(131,158,210,.12)}
+  .pill{box-shadow:inset 0 1px 0 rgba(255,255,255,1),0 2px 5px rgba(131,158,210,.14)}
+  .pill:active{transform:translateY(1px)}
+  .chip{background:linear-gradient(180deg,#FFFFFF,#F2F6FC);box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(131,158,210,.12)}
+  .seg{box-shadow:inset 0 2px 5px rgba(131,158,210,.14),inset 0 -1px 0 rgba(255,255,255,.8)}
+  .seg button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 4px rgba(90,120,180,.16),0 2px 6px rgba(131,158,210,.22)}
+  #tabbar{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(243,246,252,.95));border:1px solid #DFE6F2;box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(220,226,236,.7),0 12px 30px rgba(131,158,210,.20),0 2px 6px rgba(131,158,210,.10)}
+  #tabbar button img.navic{filter:drop-shadow(0 2px 3px rgba(131,158,210,.22))}
+  .catimg{filter:drop-shadow(0 2px 3px rgba(131,158,210,.18))}
+  .opbtn img{filter:drop-shadow(0 1px 2px rgba(131,158,210,.20))}
+  .cal .day{background:linear-gradient(180deg,#FFFFFF,#EFF4FB);box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(131,158,210,.12);border-color:#E1EAF6}
+  .bar{box-shadow:inset 0 1px 3px rgba(131,158,210,.20)}
+  .bar i{background-image:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 55%)}
+  .menurow:active{background:rgba(231,239,251,.55)}
+  .catchip{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(131,158,210,.14)}
   .txrow{border-bottom:1px solid #EEF1F7;padding:9px 0}
   .brow{border-bottom:1px solid #EEF1F7}
   .menurow{border-bottom:1px solid #EEF1F7}
@@ -476,7 +496,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v40</p>
+        <p class="note" style="margin-top:6px">アプリの版：v41</p>
       </div>
     </div>
 
