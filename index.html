@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;600;700&family=Noto+Serif+JP:wght@500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#F8F7FB">
@@ -349,6 +349,15 @@
   .prop .prow .dp-btn{flex:0 0 112px}
   .prop .prow .dp-btn .dp-label{font-size:12.5px;text-align:center}
   .prop .prow .pamt{flex:1 1 auto;min-width:48px}
+
+  body.kb{overflow:hidden}
+  body.kb #tabbar{display:none}
+  body.kb[data-view="form"] #viewForm{position:fixed;left:0;right:0;top:0;height:var(--vvh,100dvh);z-index:70;display:flex;flex-direction:column;padding:10px 14px calc(10px + env(safe-area-inset-bottom));overflow:hidden}
+  body.kb[data-view="form"] #panelChat{display:flex;flex-direction:column;flex:1;min-height:0}
+  body.kb[data-view="form"] #chatCard{flex:1;display:flex;flex-direction:column;min-height:0}
+  body.kb[data-view="form"] #chatLog{flex:1 1 auto;height:auto;max-height:none;min-height:0}
+  body.kb[data-view="form"] #panelForm{flex:1;overflow-y:auto;min-height:0}
+  body.kb[data-view="form"] #chips,body.kb[data-view="form"] #chipsEmpty{display:none}
 </style>
 </head>
 <body>
@@ -553,7 +562,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v65</p>
+        <p class="note" style="margin-top:6px">アプリの版：v66</p>
       </div>
     </div>
 
@@ -1704,6 +1713,26 @@ function renderAll(){ renderMain(); if(!$('viewCal').classList.contains('hidden'
 
 if(MODE === 'remote'){ initAuth(); } else { boot(); }
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
+</script>
+<script>
+/* キーボード対応：開いたら入力画面を見える範囲にぴったり収め、入力欄をキーボードの真上に保つ */
+(function(){
+  function syncKb(){
+    var vv = window.visualViewport; if(!vv) return;
+    var open = (window.innerHeight - vv.height) > 100;
+    document.body.classList.toggle('kb', open);
+    if(open) document.documentElement.style.setProperty('--vvh', vv.height + 'px');
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', syncKb);
+    window.visualViewport.addEventListener('scroll', syncKb);
+  }
+  document.addEventListener('focusin', function(){
+    setTimeout(syncKb, 60);
+    setTimeout(function(){ if(document.body.classList.contains('kb')) window.scrollTo(0, 0); }, 350);
+  });
+  document.addEventListener('focusout', function(){ setTimeout(syncKb, 60); });
+})();
 </script>
 <script>
 (function(){
