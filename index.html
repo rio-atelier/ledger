@@ -50,7 +50,7 @@
   .chip{border:1px solid #CFCBE2;background:#fff;color:#62647C;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
   .chip:active{background:#E9EFF9}
   input[type=text],input[type=number],input[type=date],input[type=email],input[type=password],select{width:100%;padding:10px;border:1px solid #CFCBE2;border-radius:4px;background:#fff;color:#4A4C66;font-size:14px;margin-bottom:8px}
-  .chatrow{display:flex;gap:6px}
+  .chatrow{display:flex;gap:6px;background:#FEFBFF;border:1px solid #DFE6F2;border-radius:16px;padding:8px;margin-top:10px;box-shadow:0 4px 14px rgba(110,140,190,.10);position:sticky;bottom:8px;z-index:5}
   .chatrow input{flex:1;margin-bottom:0}
   button.main{padding:10px 14px;background:#E9EFF9;border:1px solid #AAA3C9;color:#3F4160;border-radius:4px;font-size:14px;cursor:pointer;white-space:nowrap}
   button.ghost{padding:8px 12px;background:#fff;border:1px solid #CFCBE2;color:#62647C;border-radius:4px;font-size:13px;cursor:pointer}
@@ -351,9 +351,10 @@
   .prop .prow .pamt{flex:1 1 auto;min-width:48px}
 
   body.kb #tabbar{display:none}
-  body.kb[data-view="form"] .chatrow{position:fixed;left:28px;right:28px;bottom:0;z-index:65;background:#FEFBFF;border:1px solid #DFE6F2;border-radius:16px;box-shadow:0 8px 24px rgba(110,140,190,.18);padding:8px}
-  body.kb[data-view="form"] #chatCard{padding-bottom:76px}
-  body.kb[data-view="form"] #panelChat{padding-bottom:84px}
+  body[data-view="form"]{overflow:hidden}
+  body[data-view="form"] #viewForm{display:flex;flex-direction:column}
+  body[data-view="form"] #panelChat{flex:1;min-height:0;overflow-y:auto;padding-bottom:10px}
+  body[data-view="form"] #panelManual{flex:1;min-height:0;overflow-y:auto}
 </style>
 </head>
 <body>
@@ -558,7 +559,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v74</p>
+        <p class="note" style="margin-top:6px">アプリの版：v75</p>
       </div>
     </div>
 
@@ -612,12 +613,12 @@
           <button class="ghost" id="imgClear" type="button">外す</button>
         </div>
         <p class="ainote hidden" id="aiNote"></p>
-        <div class="chatrow">
-          <input type="text" id="chatInput" placeholder="例：コンビニでパン 160円">
-          <button class="ghost" id="imgAttach" type="button">画像</button>
-          <input type="file" id="imgFile" accept="image/*" style="display:none">
-          <button class="main" id="chatParse">送る</button>
-        </div>
+      </div>
+      <div class="chatrow">
+        <input type="text" id="chatInput" placeholder="例：コンビニでパン 160円">
+        <button class="ghost" id="imgAttach" type="button">画像</button>
+        <input type="file" id="imgFile" accept="image/*" style="display:none">
+        <button class="main" id="chatParse">送る</button>
       </div>
       <div class="chips" id="chips" style="margin-top:12px"></div>
       <p class="note hidden" id="chipsEmpty">「よく買うもの」はまだ登録がありません。</p>
@@ -1456,7 +1457,7 @@ function loadImageFile(file){
 $('imgAttach').onclick = () => $('imgFile').click();
 $('imgFile').onchange = e => { if(e.target.files[0]) loadImageFile(e.target.files[0]); };
 $('imgClear').onclick = () => clearImage();
-$('chatCard').addEventListener('paste', e => {
+$('panelChat').addEventListener('paste', e => {
   const items = (e.clipboardData && e.clipboardData.items) || [];
   for(const it of items){ if(it.type && it.type.indexOf('image/') === 0){ const f = it.getAsFile(); if(f){ loadImageFile(f); e.preventDefault(); } break; } }
 });
@@ -1722,6 +1723,12 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){ naviga
     var wasKb = document.body.classList.contains('kb');
     document.body.classList.toggle('kb', open);
     document.documentElement.style.setProperty('--vvh', vv.height + 'px');
+    var vf = document.getElementById('viewForm');
+    if(vf){
+      if(document.body.dataset.view === 'form' && !vf.classList.contains('hidden')){
+        vf.style.height = Math.max(300, Math.round(vv.height - vf.getBoundingClientRect().top)) + 'px';
+      } else { vf.style.height = ''; }
+    }
     if(open && !wasKb){
       var cl = document.getElementById('chatLog');
       if(cl) setTimeout(function(){ cl.scrollTop = cl.scrollHeight; }, 60);
@@ -1735,7 +1742,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){ naviga
   }
   document.addEventListener('focusin', function(){
     setTimeout(syncKb, 60);
-    setTimeout(function(){ if(document.body.classList.contains('kb')) window.scrollTo(0, 0); }, 350);
+    setTimeout(syncKb, 350);
   });
   document.addEventListener('focusout', function(){ setTimeout(syncKb, 60); });
 })();
