@@ -351,12 +351,9 @@
   .prop .prow .pamt{flex:1 1 auto;min-width:48px}
 
   body.kb #tabbar{display:none}
-  body.kb[data-view="form"] #viewForm{position:fixed;top:0;left:0;right:0;height:var(--vvh,100dvh);z-index:70;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 10px;overflow:hidden}
-  body.kb[data-view="form"] #panelChat{display:flex;flex-direction:column;flex:1;min-height:0}
-  body.kb[data-view="form"] #chatCard{flex:1;display:flex;flex-direction:column;min-height:0}
-  body.kb[data-view="form"] #chatLog{flex:1 1 auto;height:auto;max-height:none;min-height:0}
-  body.kb[data-view="form"] #panelForm{flex:1;overflow-y:auto;min-height:0}
-  body.kb[data-view="form"] #chips,body.kb[data-view="form"] #chipsEmpty{display:none}
+  body.kb[data-view="form"] .chatrow{position:fixed;left:28px;right:28px;bottom:0;z-index:65;background:#FEFBFF;border:1px solid #DFE6F2;border-radius:16px;box-shadow:0 8px 24px rgba(110,140,190,.18);padding:8px}
+  body.kb[data-view="form"] #chatCard{padding-bottom:76px}
+  body.kb[data-view="form"] #panelChat{padding-bottom:84px}
 </style>
 </head>
 <body>
@@ -561,7 +558,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v71</p>
+        <p class="note" style="margin-top:6px">アプリの版：v72</p>
       </div>
     </div>
 
