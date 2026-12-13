@@ -242,10 +242,10 @@
   /* Pearl Blue Bunny cards (v37) */
   .card{background:linear-gradient(180deg,#FFFFFF 0%,#FDFEFF 45%,#F9FAFE 100%);border:1px solid #DFE6F2;border-radius:20px;box-shadow:0 0 0 1px rgba(169,191,232,.10),0 1px 2px rgba(131,158,210,.06),0 4px 10px rgba(131,158,210,.07),0 12px 28px rgba(131,158,210,.09),inset 0 1px 0 rgba(255,255,255,1),inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -1px 0 rgba(223,230,242,.5)}
   h1,.hero h1,.label,.sethead .ttl,.monthnav .mlabel{font-family:"Noto Serif JP","Hiragino Mincho ProN",serif;color:#53627F}
-  .card>.label{font-size:15px;font-weight:600;letter-spacing:.05em;padding-bottom:8px;border-bottom:1px solid #EEF1F7;margin-bottom:10px}
+  .card>.label{font-size:15px;font-weight:600;letter-spacing:.05em;padding-bottom:10px;border-bottom:none;background:linear-gradient(#DFE6F2,#DFE6F2) left bottom/100% 1px no-repeat;position:relative;margin-bottom:10px}
+  .card>.label::after{content:'';position:absolute;left:50%;bottom:-4px;width:7px;height:7px;background:#FDFEFF;border:1px solid #C2D5F0;transform:translateX(-50%) rotate(45deg)}
   .txrow{border-bottom:1px solid #EEF1F7;padding:9px 0}
   .brow{border-bottom:1px solid #EEF1F7}
-  .edrow{border-bottom:1px solid #EEF1F7}
   .menurow{border-bottom:1px solid #EEF1F7}
   .seg .pill.on{background:linear-gradient(180deg,#CDDDF7 0%,#AEC6EF 45%,#91ACDF 100%);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 3px 9px rgba(120,158,210,.35);text-shadow:0 1px 1px rgba(90,120,190,.25)}
   .chip{min-height:38px;border:1px solid #C4D4EF;background:linear-gradient(180deg,#FFFFFF,#F4F8FD);color:#3D4E78;font-weight:600;box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(120,158,210,.10)}
@@ -476,7 +476,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v38</p>
+        <p class="note" style="margin-top:6px">アプリの版：v39</p>
       </div>
     </div>
 
