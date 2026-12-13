@@ -549,7 +549,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v62</p>
+        <p class="note" style="margin-top:6px">アプリの版：v63</p>
       </div>
     </div>
 
@@ -1510,7 +1510,7 @@ function sayMe(html){
 }
 function sayRio(html){
   const d = document.createElement('div'); d.className = 'msg rio';
-  d.innerHTML = '<div class="mcol"><div class="mname">璃央</div><div class="bub">' + html + '</div></div>';
+  d.innerHTML = '<div class="ava"><img src="assets/rio-bunny.webp" alt="璃央"></div><div class="mcol"><div class="mname">璃央</div><div class="bub">' + html + '</div></div>';
   $('chatLog').appendChild(d); chatScroll(); return d;
 }
 function rioGreet(){
