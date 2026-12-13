@@ -351,6 +351,7 @@
   .prop .prow .pamt{flex:1 1 auto;min-width:48px}
 
   body.kb #tabbar{display:none}
+  body.kb[data-view="form"] #viewForm{top:var(--vvt,0px);height:var(--vvh,100dvh)}
   body[data-view="form"]{overflow:hidden;position:fixed;left:0;right:0;top:0;width:100%}
   body[data-view="form"] #viewForm{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;z-index:40;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;background-image:var(--bgimg);background-size:cover;background-position:center}
   body[data-view="form"] #panelChat{display:flex;flex-direction:column;flex:1;min-height:0;padding-bottom:96px}
@@ -563,7 +564,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v80</p>
+        <p class="note" style="margin-top:6px">アプリの版：v81</p>
       </div>
     </div>
 
@@ -1728,6 +1729,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){ naviga
     var wasKb = document.body.classList.contains('kb');
     document.body.classList.toggle('kb', open);
     document.documentElement.style.setProperty('--vvh', vv.height + 'px');
+    document.documentElement.style.setProperty('--vvt', vv.offsetTop + 'px');
     if(open && !wasKb){
       var cl = document.getElementById('chatLog');
       if(cl) setTimeout(function(){ cl.scrollTop = cl.scrollHeight; }, 60);
