@@ -313,7 +313,7 @@
             <div class="totals">
               <div><div class="num" id="totIncome">¥0</div><div class="cap">収入</div></div>
               <div><div class="num" id="totExpense">¥0</div><div class="cap">支出</div></div>
-              <div><div class="num" id="totBalance">¥0</div><div class="cap">差し引き</div></div>
+              
             </div>
             <p class="bsub" id="totBudgetLine" style="text-align:center"></p>
           </div>
@@ -459,7 +459,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v23</p>
+        <p class="note" style="margin-top:6px">アプリの版：v24</p>
       </div>
     </div>
 
@@ -986,7 +986,6 @@ function renderMain(){
   const exp = rows.filter(t => t.kind === 'expense').reduce((s,t) => s + t.amount, 0);
   $('totIncome').textContent = yen(inc);
   $('totExpense').textContent = yen(exp);
-  $('totBalance').textContent = yen(inc - exp);
   $('totBudgetLine').textContent = '月の予算 ' + yen(store.budget) + ' に対して支出 ' + yen(exp);
   const pct = store.budget > 0 ? Math.min(100, Math.round(exp / store.budget * 100)) : 0;
   const circ = 2 * Math.PI * 26;
