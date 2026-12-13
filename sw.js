@@ -1,5 +1,5 @@
-const CACHE = 'ledger-web-prod-v33';
-const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './bg-home.webp', './bg-report.webp', './bg-history.webp', './bg-settings.webp', './bg-extra.webp',
+const CACHE = 'ledger-web-prod-v34';
+const SHELL = ['./index.html', './manifest.webmanifest', './app-icon-192.png', './app-icon-512.png', './app-icon-180.png', './bg-home.webp', './bg-report.webp', './bg-history.webp', './bg-settings.webp', './bg-extra.webp',
   './icons/nav-home.png','./icons/nav-home-on.png','./icons/nav-report.png','./icons/nav-report-on.png','./icons/nav-settings.png','./icons/nav-settings-on.png','./icons/nav-history.png','./icons/nav-history-on.png','./icons/nav-add.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));
