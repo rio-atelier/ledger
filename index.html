@@ -549,7 +549,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v63</p>
+        <p class="note" style="margin-top:6px">アプリの版：v64</p>
       </div>
     </div>
 
@@ -1383,10 +1383,13 @@ function parseChat(text){
     // 金額の指定が無くても、「よく買うもの」の名前が入っていたらその金額を使う（個数があれば掛ける）
     const favs = (typeof store !== 'undefined' && store && store.favorites) || [];
     const core = text.replace(/今日|昨日|一昨日/g,'').replace(/\d+\s*(つ|個|本|枚|点|パック|箱)/g,'').replace(/[、,，・\s]/g,'');
+    const hira = str => String(str).replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+    const coreH = hira(core), textH = hira(text);
     for(const f of favs){
       if(!f || !f.name) continue;
       const fname = String(f.name).replace(/[、,，・\s]/g,'');
-      if(text.indexOf(f.name) >= 0 || (core.length >= 2 && fname.indexOf(core) >= 0)){
+      const fnameH = hira(fname);
+      if(text.indexOf(f.name) >= 0 || textH.indexOf(fnameH) >= 0 || (coreH.length >= 2 && fnameH.indexOf(coreH) >= 0)){
         const cm = text.match(/(\d+)\s*(つ|個|本|枚|点|パック|箱)/);
         const cnt = cm ? Math.max(1, parseInt(cm[1], 10)) : 1;
         amount = (Number(f.amount) || 0) * cnt;
@@ -1640,7 +1643,8 @@ $('chatParse').onclick = async () => {
   }catch(e){
     waitMsg.remove();
     const authLike = !!e && !!e.message && (e.message.indexOf('ログイン') >= 0 || e.message === 'no-session');
-    if(authLike) sayRio('ごめん、お嬢。ログインの期限が切れちゃってるみたい。一度アプリを開き直して、それでもダメなら入り直してみて。');
+    let needRelogin = false;
+    if(authLike){ sayRio('ごめん、お嬢。ログインが切れちゃってるみたい。入り直せるように、ログイン画面を出すね。'); needRelogin = true; }
     else sayRio('ごめん、お嬢。今AIが使えないみたい（' + esc(e && e.message ? e.message : '接続エラー') + '）。');
     if(quick && quick.amount !== null){
       chatCtx = { text:text, items:[quick], questions:[] };
@@ -1651,6 +1655,14 @@ $('chatParse').onclick = async () => {
       sayRio('「' + esc(quick.memo || text) + '」だね。金額だけ教えて、お嬢？');
     }
     clearImage();
+    if(needRelogin && !quick){
+      setTimeout(async () => {
+        try{ await sb.auth.signOut(); }catch(e){}
+        try{ await idbStore.removeItem('sb-hydseptrtohtsztgpyti-auth-token'); }catch(e){}
+        try{ localStorage.removeItem('sb-hydseptrtohtsztgpyti-auth-token'); }catch(e){}
+        location.reload();
+      }, 3000);
+    }
   }
   chatBusy = false;
 };
