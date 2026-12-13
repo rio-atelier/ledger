@@ -1,4 +1,4 @@
-const CACHE = 'ledger-web-prod-v9';
+const CACHE = 'ledger-web-prod-v10';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));
@@ -13,7 +13,7 @@ self.addEventListener('fetch', e => {
   if (e.request.url.includes('supabase.co')) return;
   // HTML はネットワーク優先（更新がすぐ反映されるように）。失敗時のみキャッシュ。
   if (e.request.mode === 'navigate' || e.request.url.includes('index.html')) {
-    e.respondWith(fetch(e.request).then(res => {
+    e.respondWith(fetch(e.request.url, { cache: 'no-store' }).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put('./index.html', copy));
       return res;
