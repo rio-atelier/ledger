@@ -244,9 +244,10 @@
         <p class="bsub" id="totBudgetLine" style="text-align:center"></p>
       </div>
 
-      <div class="card">
+      <div class="card" id="budgetCard" style="cursor:pointer">
         <p class="label">区分ごとの予算・内訳</p>
         <div id="budgetList"></div>
+        <p class="note" style="text-align:right;margin-top:6px">タップで内訳をみる ›</p>
       </div>
 
       <div class="card">
@@ -381,7 +382,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v12</p>
+        <p class="note" style="margin-top:6px">アプリの版：v13</p>
       </div>
     </div>
 
@@ -401,21 +402,25 @@
       </div>
     </div>
 
-    <div id="viewCal" class="hidden">
-      <div class="sethead"><button class="ghost" id="calBack" type="button">← もどる</button><span class="ttl">カレンダー</span></div>
+    <div id="viewBudget" class="hidden">
+      <div class="sethead"><button class="ghost" id="budViewBack" type="button">← もどる</button><span class="ttl">予算・内訳</span></div>
       <div class="card">
         <div class="monthnav">
-          <button id="prevMonth2">← 前の月</button>
-          <span class="mlabel" id="calMonthLabel"></span>
-          <button id="nextMonth2">次の月 →</button>
+          <button id="budViewPrev" type="button">← 前の月</button>
+          <span class="mlabel" id="budViewLabel"></span>
+          <button id="budViewNext" type="button">次の月 →</button>
         </div>
-        <div class="cal" id="calGrid"></div>
+        <p class="bsub" id="budViewTotal" style="margin-bottom:6px"></p>
+        <div id="budgetFull"></div>
       </div>
-      <div class="card">
-        <p class="label" id="dayTitle">日を選んでください</p>
-        <div id="dayList"></div>
-        <div style="margin-top:10px"><button class="main" id="addOnDay">この日に追加</button></div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="pill" id="budViewEdit" type="button">予算を編集する</button>
+        <button class="pill" id="budViewRec" type="button">固定費・定期の編集</button>
       </div>
+    </div>
+
+    <div id="viewForm" class="hidden">
+      <div class="sethead"><button class="ghost" id="formBack" type="button">← もどる</button><span class="ttl" id="formHeadTitle">取引を追加</span></div>
       <div class="card formgrid" id="formCard">
         <p class="label" id="formTitle">取引を追加</p>
         <label>日付</label><input type="date" id="fDate">
@@ -430,6 +435,23 @@
           <button class="main" id="formSave">保存</button>
           <button class="ghost" id="formCancel">キャンセル</button>
         </div>
+      </div>
+    </div>
+
+    <div id="viewCal" class="hidden">
+      <div class="sethead"><button class="ghost" id="calBack" type="button">← もどる</button><span class="ttl">カレンダー</span></div>
+      <div class="card">
+        <div class="monthnav">
+          <button id="prevMonth2">← 前の月</button>
+          <span class="mlabel" id="calMonthLabel"></span>
+          <button id="nextMonth2">次の月 →</button>
+        </div>
+        <div class="cal" id="calGrid"></div>
+      </div>
+      <div class="card">
+        <p class="label" id="dayTitle">日を選んでください</p>
+        <div id="dayList"></div>
+        <div style="margin-top:10px"><button class="main" id="addOnDay">この日に追加</button></div>
       </div>
     </div>
   </div>
@@ -676,10 +698,10 @@ if(MODE === 'remote'){
 }
 
 /* ---------- 画面切り替え ---------- */
-const VIEWS = { main:'viewMain', cal:'viewCal', report:'viewReport', history:'viewHistory', settings:'viewSettings', 'set-budget':'viewSetBudget', 'set-fav':'viewSetFav', 'set-rec':'viewSetRec', 'set-cat':'viewSetCat', 'set-check':'viewSetCheck', 'set-backup':'viewSetBackup' };
+const VIEWS = { main:'viewMain', cal:'viewCal', report:'viewReport', history:'viewHistory', budget:'viewBudget', form:'viewForm', settings:'viewSettings', 'set-budget':'viewSetBudget', 'set-fav':'viewSetFav', 'set-rec':'viewSetRec', 'set-cat':'viewSetCat', 'set-check':'viewSetCheck', 'set-backup':'viewSetBackup' };
 function show(view){
   Object.keys(VIEWS).forEach(k => $(VIEWS[k]).classList.toggle('hidden', k !== view));
-  const tab = view.indexOf('set-') === 0 ? 'settings' : view;
+  const tab = view.indexOf('set-') === 0 ? 'settings' : (view === 'budget' ? 'main' : view);
   $('tabMain').classList.toggle('on', tab === 'main');
   $('tabReport').classList.toggle('on', tab === 'report');
   $('tabHistory').classList.toggle('on', tab === 'history');
@@ -688,17 +710,52 @@ function show(view){
   if(view === 'report') renderReport();
   if(view === 'history') renderHistory();
   if(view === 'set-budget') renderBudgetEditor();
+  if(view === 'budget') renderBudgetFull();
   window.scrollTo(0, 0);
 }
 $('tabMain').onclick = () => show('main');
 $('tabReport').onclick = () => show('report');
 $('tabHistory').onclick = () => show('history');
 $('tabSettings').onclick = () => show('settings');
-$('tabAdd').onclick = () => { selDay = todayStr(); show('cal'); openForm(null); };
+$('tabAdd').onclick = () => { selDay = todayStr(); openForm(null, 'main'); };
 $('pillCal').onclick = () => show('cal');
 $('calBack').onclick = () => show('main');
 document.querySelectorAll('[data-goto]').forEach(el => el.onclick = () => show(el.dataset.goto));
 document.querySelectorAll('[data-back]').forEach(el => el.onclick = () => show('settings'));
+
+/* ---------- 予算・内訳（専用画面） ---------- */
+function renderBudgetFull(){
+  $('budViewLabel').textContent = viewYear + '年' + (viewMonth+1) + '月';
+  const mp = monthPrefix(viewYear, viewMonth);
+  const rows = store.tx.filter(t => t.date.startsWith(mp) && t.kind === 'expense');
+  const exp = rows.reduce((sum,t) => sum + t.amount, 0);
+  $('budViewTotal').textContent = '支出 ' + yen(exp) + ' ／ 月の予算 ' + yen(store.budget);
+  const spent = {}; rows.forEach(t => spent[t.category] = (spent[t.category]||0) + t.amount);
+  let html = '';
+  const budgeted = new Set();
+  store.budgets.forEach(b => {
+    budgeted.add(b.category);
+    const s = spent[b.category] || 0;
+    const pct = Math.min(100, b.amount ? Math.round(s / b.amount * 100) : 0);
+    if(b.kind === 'managed'){
+      const over = s > b.amount;
+      html += '<div class="brow"><div class="bhead"><span style="display:flex;align-items:center">' + catIcon(b.category) + esc(b.category) + '</span><span class="amt">' + yen(s) + ' / ' + yen(b.amount) + '</span></div><div class="bar"><i class="' + (over ? 'over' : '') + '" style="width:' + pct + '%"></i></div><div class="bsub">' + (over ? '<span class="over">予算を ' + yen(s - b.amount) + ' 超えています</span>' : '残り ' + yen(b.amount - s)) + '</div></div>';
+    } else {
+      const kindLabel = b.kind === 'reserve' ? '予備枠（目安）' : '固定費（目安）';
+      html += '<div class="brow"><div class="bhead"><span style="display:flex;align-items:center">' + catIcon(b.category) + esc(b.category) + '</span><span class="amt">' + yen(s) + ' / 目安 ' + yen(b.amount) + '</span></div><div class="bsub">' + kindLabel + ' ― 超過扱いにはしません</div></div>';
+    }
+  });
+  Object.keys(spent).filter(c => !budgeted.has(c)).forEach(c => {
+    html += '<div class="brow"><div class="bhead"><span style="display:flex;align-items:center">' + catIcon(c) + esc(c) + '</span><span class="amt">' + yen(spent[c]) + '</span></div><div class="bsub">予算設定なし</div></div>';
+  });
+  $('budgetFull').innerHTML = html || '<p class="note">この月の記録はまだありません。</p>';
+}
+$('budgetCard').onclick = () => show('budget');
+$('budViewBack').onclick = () => show('main');
+$('budViewEdit').onclick = () => show('set-budget');
+$('budViewRec').onclick = () => show('set-rec');
+$('budViewPrev').onclick = () => { viewMonth--; if(viewMonth < 0){ viewMonth = 11; viewYear--; } renderAll(); renderBudgetFull(); };
+$('budViewNext').onclick = () => { viewMonth++; if(viewMonth > 11){ viewMonth = 0; viewYear++; } renderAll(); renderBudgetFull(); };
 
 /* ---------- レポート ---------- */
 let repKind = 'expense';
@@ -752,7 +809,7 @@ function renderHistory(){
   const mp = monthPrefix(histYear, histMonth);
   const list = store.tx.filter(t => t.date.startsWith(mp)).slice().sort((a,b) => b.date.localeCompare(a.date));
   $('histList').innerHTML = list.length ? list.map(txRowHtml).join('') : '<p class="note">この月の取引はありません。</p>';
-  bindTxButtons($('histList'));
+  bindTxButtons($('histList'), 'history');
 }
 $('histPrev').onclick = () => { histMonth--; if(histMonth < 0){ histMonth = 11; histYear--; } renderHistory(); };
 $('histNext').onclick = () => { histMonth++; if(histMonth > 11){ histMonth = 0; histYear++; } renderHistory(); };
@@ -836,8 +893,8 @@ function fillSearchFilters(){
 function txRowHtml(t){
   return '<div class="txrow">' + catIcon(t.category, true) + '<span class="m">' + esc(t.date.replace(/-/g,'/')) + ' ' + esc(t.memo || '（メモなし）') + '<br><span class="c">' + esc(t.category) + ' ・ ' + payLabel(t.payment) + (t.kind === 'income' ? ' ・ 収入' : '') + '</span></span><span class="a">' + yen(t.amount) + '</span><button data-edit="' + t.id + '">編集</button><button data-del="' + t.id + '">削除</button></div>';
 }
-function bindTxButtons(scope){
-  scope.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { show('cal'); openForm(b.dataset.edit); });
+function bindTxButtons(scope, ret){
+  scope.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { openForm(b.dataset.edit, ret || 'history'); });
   scope.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     if(confirm('この取引を削除しますか？')){ await persistDelete(b.dataset.del); renderAll(); runSearch(); if($('checkResults').innerHTML) runChecks(); }
   });
@@ -850,7 +907,7 @@ function runSearch(){
   if(pay) list = list.filter(t => normPay(t.payment) === pay);
   if(kind) list = list.filter(t => t.kind === kind);
   $('qResults').innerHTML = '<p class="bsub">' + list.length + '件見つかりました' + (list.length > 100 ? '（新しい順に100件まで表示）' : '') + '</p>' + list.slice(0,100).map(txRowHtml).join('');
-  bindTxButtons($('qResults'));
+  bindTxButtons($('qResults'), 'history');
 }
 $('qSearch').onclick = runSearch;
 
@@ -993,7 +1050,7 @@ function runChecks(){
   const unknown = store.tx.filter(t => known.indexOf(t.category) < 0);
   out.push('<p class="edtitle">カテゴリ一覧に無いもの：' + unknown.length + '件</p>' + unknown.slice(0,50).map(txRowHtml).join(''));
   $('checkResults').innerHTML = out.join('');
-  bindTxButtons($('checkResults'));
+  bindTxButtons($('checkResults'), 'set-check');
 }
 $('checkBtn').onclick = runChecks;
 
@@ -1028,7 +1085,9 @@ function renderDay(){
 
 /* ---------- 追加・編集フォーム ---------- */
 function fillCategories(sel){ $('fCategory').innerHTML = allCategories().map(c => '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>').join(''); }
-function openForm(id){
+let formReturn = 'cal';
+function openForm(id, ret){
+  formReturn = ret || 'cal';
   editId = id || null;
   if(id){
     const t = store.tx.find(x => String(x.id) === String(id));
@@ -1041,10 +1100,12 @@ function openForm(id){
     $('fDate').value = selDay; $('fKind').value = 'expense'; $('fAmount').value = '';
     fillCategories('食費'); $('fPayment').value = 'rakuten_card'; $('fMemo').value = '';
   }
-  $('formCard').scrollIntoView({ behavior:'smooth' });
+  $('formHeadTitle').textContent = $('formTitle').textContent;
+  show('form');
 }
 $('addOnDay').onclick = () => openForm(null);
-$('formCancel').onclick = () => { editId = null; $('formTitle').textContent = '取引を追加'; };
+$('formCancel').onclick = () => { editId = null; $('formTitle').textContent = '取引を追加'; show(formReturn); };
+$('formBack').onclick = () => show(formReturn);
 $('formSave').onclick = async () => {
   const amount = parseInt($('fAmount').value, 10);
   if(!amount || amount < 0){ alert('金額を入れてください'); return; }
@@ -1055,7 +1116,7 @@ $('formSave').onclick = async () => {
   } else {
     await persistAdd(Object.assign({ id: newId() }, data));
   }
-  editId = null; renderAll();
+  editId = null; renderAll(); show(formReturn);
 };
 
 /* ---------- チャット入力：簡易ルール式パーサ（AIフォールバック併用） ---------- */
@@ -1325,7 +1386,7 @@ $('importFile').onchange = e => {
   });
 };
 
-function renderAll(){ renderMain(); if(!$('viewCal').classList.contains('hidden')) renderCal(); if(!$('viewReport').classList.contains('hidden')) renderReport(); if(!$('viewHistory').classList.contains('hidden')) renderHistory(); }
+function renderAll(){ renderMain(); if(!$('viewCal').classList.contains('hidden')) renderCal(); if(!$('viewReport').classList.contains('hidden')) renderReport(); if(!$('viewHistory').classList.contains('hidden')) renderHistory(); if(!$('viewBudget').classList.contains('hidden')) renderBudgetFull(); }
 
 if(MODE === 'remote'){ initAuth(); } else { boot(); }
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
