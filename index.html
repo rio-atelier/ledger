@@ -240,7 +240,10 @@
   .opbtn img{width:31px;height:31px;display:block}
   #fDate{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;box-sizing:border-box;text-align:center}
   /* Pearl Blue Bunny cards (v37) */
-  .card{background:radial-gradient(130% 65% at 50% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 60%),linear-gradient(180deg,#FFFFFF 0%,#FEFEFF 32%,#FAFBFE 68%,#F9FAFE 100%);border:1px solid #DFE6F2;border-radius:20px;box-shadow:0 0 0 1px rgba(169,191,232,.14),0 1px 2px rgba(137,149,170,.05),0 6px 14px rgba(131,158,210,.06),0 16px 34px rgba(131,158,210,.08),0 28px 56px rgba(131,158,210,.05),inset 0 1px 0 rgba(255,255,255,1),inset 0 0 0 1px rgba(255,255,255,.5),inset 0 -1px 0 rgba(220,226,236,.65)}
+  .card{position:relative;overflow:hidden;border:1px solid transparent;border-radius:20px;background:linear-gradient(180deg,#FFFFFF 0%,#FDFEFF 34%,#FAFBFE 66%,#F9FAFE 100%) padding-box,linear-gradient(180deg,#FFFFFF 0%,#C7D6F0 55%,#A9BFE8 100%) border-box;box-shadow:0 1px 2px rgba(137,149,170,.10),0 3px 7px rgba(131,158,210,.10),0 10px 22px rgba(131,158,210,.11),0 24px 48px rgba(131,158,210,.13),0 40px 72px rgba(131,158,210,.06),inset 0 0 0 1px rgba(255,255,255,.65),inset 0 2px 2px rgba(255,255,255,1),inset 2px 0 2px rgba(255,255,255,.85),inset 0 -2px 3px rgba(169,191,232,.35),inset -2px 0 3px rgba(169,191,232,.28)}
+  .card::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,0) 30%),radial-gradient(340px 130px at 50% -40px,rgba(255,255,255,.95),rgba(255,255,255,0) 70%);pointer-events:none;z-index:0}
+  .card::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.62) 44%,rgba(255,255,255,.14) 55%,rgba(255,255,255,0) 67%) top/100% 58% no-repeat;pointer-events:none;z-index:0}
+  .card>*{position:relative;z-index:1}
   h1,.hero h1,.label,.sethead .ttl,.monthnav .mlabel{font-family:"Noto Serif JP","Hiragino Mincho ProN",serif;color:#53627F}
   .card>.label{font-size:15px;font-weight:600;letter-spacing:.05em;padding-bottom:0;border-bottom:none;margin-bottom:10px}
   .card>.label::after{content:'';display:block;width:100%;aspect-ratio:1415/55;margin-top:5px;background:url('assets/sep-line.png') center/100% 100% no-repeat}
@@ -501,7 +504,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v44</p>
+        <p class="note" style="margin-top:6px">アプリの版：v46</p>
       </div>
     </div>
 
