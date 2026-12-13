@@ -148,24 +148,38 @@ async function handleRequest(req: Request): Promise<Response> {
   console.log("ai-parse: calling Gemini, textLen=" + text.length + ", hasImage=" + (imageBase64 ? "yes" : "no"));
   const geminiUrl =
     "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent";
-  let geminiRes: Response;
-  try {
-    geminiRes = await fetch(geminiUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": geminiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: "user", parts }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.2,
+  const geminiBody = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    contents: [{ role: "user", parts }],
+    generationConfig: {
+      responseMimeType: "application/json",
+      temperature: 0.2,
+    },
+  });
+  // Gemini の一時的な過負荷（503）・レート制限（429）は少し待って再試行する
+  let geminiRes: Response | null = null;
+  const retryDelays = [1200, 3500];
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt > 0) {
+      await new Promise((r) => setTimeout(r, retryDelays[attempt - 1]));
+      console.log("ai-parse: retrying Gemini, attempt " + (attempt + 1));
+    }
+    try {
+      geminiRes = await fetch(geminiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": geminiKey,
         },
-      }),
-    });
-  } catch (_e) {
+        body: geminiBody,
+      });
+    } catch (_e) {
+      geminiRes = null;
+      continue;
+    }
+    if (geminiRes.status !== 429 && geminiRes.status !== 503) break;
+  }
+  if (!geminiRes) {
     return errorResponse("AI に接続できませんでした", 502);
   }
   console.log("ai-parse: Gemini status " + geminiRes.status);
