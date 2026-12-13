@@ -50,7 +50,7 @@
   .chip{border:1px solid #CFCBE2;background:#fff;color:#62647C;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}
   .chip:active{background:#E9EFF9}
   input[type=text],input[type=number],input[type=date],input[type=email],input[type=password],select{width:100%;padding:10px;border:1px solid #CFCBE2;border-radius:4px;background:#fff;color:#4A4C66;font-size:14px;margin-bottom:8px}
-  .chatrow{display:flex;gap:6px;background:#FEFBFF;border:1px solid #DFE6F2;border-radius:16px;padding:8px;margin-top:10px;box-shadow:0 4px 14px rgba(110,140,190,.10);position:sticky;bottom:8px;z-index:5}
+  .chatrow{display:flex;gap:6px}
   .chatrow input{flex:1;margin-bottom:0}
   button.main{padding:10px 14px;background:#E9EFF9;border:1px solid #AAA3C9;color:#3F4160;border-radius:4px;font-size:14px;cursor:pointer;white-space:nowrap}
   button.ghost{padding:8px 12px;background:#fff;border:1px solid #CFCBE2;color:#62647C;border-radius:4px;font-size:13px;cursor:pointer}
@@ -353,8 +353,11 @@
   body.kb #tabbar{display:none}
   body[data-view="form"]{overflow:hidden}
   body[data-view="form"] #viewForm{display:flex;flex-direction:column}
-  body[data-view="form"] #panelChat{flex:1;min-height:0;overflow-y:auto;padding-bottom:10px}
+  body[data-view="form"] #panelChat{display:flex;flex-direction:column;flex:1;min-height:0}
+  body[data-view="form"] #chatCard{flex:1;display:flex;flex-direction:column;min-height:0}
+  body[data-view="form"] #chatLog{flex:1 1 auto;height:auto;max-height:none;min-height:0}
   body[data-view="form"] #panelManual{flex:1;min-height:0;overflow-y:auto}
+  body.kb[data-view="form"] #chips,body.kb[data-view="form"] #chipsEmpty{display:none}
 </style>
 </head>
 <body>
@@ -559,7 +562,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v75</p>
+        <p class="note" style="margin-top:6px">アプリの版：v76</p>
       </div>
     </div>
 
@@ -613,12 +616,12 @@
           <button class="ghost" id="imgClear" type="button">外す</button>
         </div>
         <p class="ainote hidden" id="aiNote"></p>
-      </div>
-      <div class="chatrow">
-        <input type="text" id="chatInput" placeholder="例：コンビニでパン 160円">
-        <button class="ghost" id="imgAttach" type="button">画像</button>
-        <input type="file" id="imgFile" accept="image/*" style="display:none">
-        <button class="main" id="chatParse">送る</button>
+        <div class="chatrow">
+          <input type="text" id="chatInput" placeholder="例：コンビニでパン 160円">
+          <button class="ghost" id="imgAttach" type="button">画像</button>
+          <input type="file" id="imgFile" accept="image/*" style="display:none">
+          <button class="main" id="chatParse">送る</button>
+        </div>
       </div>
       <div class="chips" id="chips" style="margin-top:12px"></div>
       <p class="note hidden" id="chipsEmpty">「よく買うもの」はまだ登録がありません。</p>
@@ -1457,7 +1460,7 @@ function loadImageFile(file){
 $('imgAttach').onclick = () => $('imgFile').click();
 $('imgFile').onchange = e => { if(e.target.files[0]) loadImageFile(e.target.files[0]); };
 $('imgClear').onclick = () => clearImage();
-$('panelChat').addEventListener('paste', e => {
+$('chatCard').addEventListener('paste', e => {
   const items = (e.clipboardData && e.clipboardData.items) || [];
   for(const it of items){ if(it.type && it.type.indexOf('image/') === 0){ const f = it.getAsFile(); if(f){ loadImageFile(f); e.preventDefault(); } break; } }
 });
