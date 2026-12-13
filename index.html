@@ -330,11 +330,11 @@
   .dp-day.sel.today .dp-num{box-shadow:0 3px 8px rgba(131,158,210,.35),inset 0 0 0 1px #FFFFFF}
   .dp-foot{display:flex;gap:10px;margin-top:12px}
   .dp-foot .btn{flex:1}
-  #chatLog{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;padding:6px 2px;margin-bottom:10px}
+  #chatLog{display:flex;flex-direction:column;gap:14px;height:44vh;overflow-y:auto;padding:12px 2px 8px;margin-bottom:12px}
   .msg{display:flex;gap:6px;max-width:92%}
   .msg.me{align-self:flex-end}
   .msg .ava{flex:none;width:28px;height:28px;border-radius:50%;background:#E7EFFB;border:1px solid #DFE6F2;display:flex;align-items:center;justify-content:center;font-size:15px}
-  .msg .bub{padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.55;color:#3D4E78;background:#EFF4FC;border:1px solid #DFE6F2;min-width:0}
+  .msg .bub{padding:12px 15px;border-radius:14px;font-size:14px;line-height:1.7;color:#3D4E78;background:#EFF4FC;border:1px solid #DFE6F2;min-width:0}
   .msg.me .bub{background:linear-gradient(180deg,#CDDDF7 0%,#AEC6EF 100%);color:#2F4066;border-color:#B9CBEA;border-bottom-right-radius:4px}
   .msg.rio .bub{border-bottom-left-radius:4px}
   .msg .bub .chatimg{max-width:180px;border-radius:8px;display:block}
@@ -549,7 +549,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v61</p>
+        <p class="note" style="margin-top:6px">アプリの版：v62</p>
       </div>
     </div>
 
@@ -603,8 +603,6 @@
           <button class="ghost" id="imgClear" type="button">外す</button>
         </div>
         <p class="ainote hidden" id="aiNote"></p>
-        <div class="chips" id="chips"></div>
-        <p class="note hidden" id="chipsEmpty">「よく買うもの」はまだ登録がありません。</p>
         <div class="chatrow">
           <input type="text" id="chatInput" placeholder="例：コンビニでパン 160円">
           <button class="ghost" id="imgAttach" type="button">画像</button>
@@ -612,6 +610,8 @@
           <button class="main" id="chatParse">送る</button>
         </div>
       </div>
+      <div class="chips" id="chips" style="margin-top:12px"></div>
+      <p class="note hidden" id="chipsEmpty">「よく買うもの」はまだ登録がありません。</p>
       </div>
       <div id="panelManual" class="hidden">
       <div class="card formgrid" id="formCard">
@@ -1510,7 +1510,7 @@ function sayMe(html){
 }
 function sayRio(html){
   const d = document.createElement('div'); d.className = 'msg rio';
-  d.innerHTML = '<div class="ava"><img src="assets/rio-face.webp" alt="璃央"></div><div class="mcol"><div class="mname">璃央</div><div class="bub">' + html + '</div></div>';
+  d.innerHTML = '<div class="mcol"><div class="mname">璃央</div><div class="bub">' + html + '</div></div>';
   $('chatLog').appendChild(d); chatScroll(); return d;
 }
 function rioGreet(){
