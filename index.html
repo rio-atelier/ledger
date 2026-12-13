@@ -462,7 +462,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v26</p>
+        <p class="note" style="margin-top:6px">アプリの版：v27</p>
       </div>
     </div>
 
@@ -989,7 +989,7 @@ function renderMain(){
   const exp = rows.filter(t => t.kind === 'expense').reduce((s,t) => s + t.amount, 0);
   $('totIncome').textContent = yen(inc);
   $('totExpense').textContent = yen(exp);
-  $('totBudgetLine').textContent = '月の予算 ' + yen(store.budget) + ' に対して支出 ' + yen(exp);
+  $('totBudgetLine').textContent = '予算 ' + yen(store.budget);
   const pct = store.budget > 0 ? Math.min(100, Math.round(exp / store.budget * 100)) : 0;
   const circ = 2 * Math.PI * 26;
   $('budgetRing').innerHTML = '<svg width="70" height="70" viewBox="0 0 72 72"><circle cx="36" cy="36" r="26" fill="rgba(255,255,255,.55)" stroke="#DCE9FA" stroke-width="7"/>' +
