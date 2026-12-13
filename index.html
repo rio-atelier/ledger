@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;600;700&family=Noto+Serif+JP:wght@500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#F8F7FB">
 <title>家計簿</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -239,6 +239,14 @@
   .opbtn{background:none!important;border:none!important;box-shadow:none!important;padding:2px!important;min-height:0!important}
   .opbtn img{width:31px;height:31px;display:block}
   #fDate{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;box-sizing:border-box;text-align:center}
+  /* Pearl Blue Bunny cards (v37) */
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(249,250,254,.92));border:1px solid #DFE6F2;border-radius:20px;box-shadow:0 6px 20px rgba(131,158,210,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+  h1,.hero h1,.label,.sethead .ttl,.monthnav .mlabel{font-family:"Noto Serif JP","Hiragino Mincho ProN",serif;color:#53627F}
+  .card>.label{font-size:15px;font-weight:600;letter-spacing:.05em;padding-bottom:8px;border-bottom:1px solid #EEF1F7;margin-bottom:10px}
+  .txrow{border-bottom:1px solid #EEF1F7;padding:9px 0}
+  .brow{border-bottom:1px solid #EEF1F7}
+  .edrow{border-bottom:1px solid #EEF1F7}
+  .menurow{border-bottom:1px solid #EEF1F7}
   .seg .pill.on{background:linear-gradient(180deg,#CDDDF7 0%,#AEC6EF 45%,#91ACDF 100%);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 3px 9px rgba(120,158,210,.35);text-shadow:0 1px 1px rgba(90,120,190,.25)}
   .chip{min-height:38px;border:1px solid #C4D4EF;background:linear-gradient(180deg,#FFFFFF,#F4F8FD);color:#3D4E78;font-weight:600;box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(120,158,210,.10)}
   .chip:active{background:#E7EFFB}
@@ -468,7 +476,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v36</p>
+        <p class="note" style="margin-top:6px">アプリの版：v37</p>
       </div>
     </div>
 
