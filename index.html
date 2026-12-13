@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;600;700&family=Noto+Serif+JP:wght@500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#F8F7FB">
@@ -11,6 +11,7 @@
 <link rel="icon" href="app-icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="app-icon-180.png">
 <style>
+  html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   *{box-sizing:border-box}
   body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#F8F7FB 0%,#E9EFF9 55%,#EFEAF6 100%);color:#62647C;min-height:100vh}
   .wrap{max-width:560px;margin:0 auto;padding:16px 14px 36px}
@@ -497,7 +498,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v53</p>
+        <p class="note" style="margin-top:6px">アプリの版：v54</p>
       </div>
     </div>
 
@@ -665,6 +666,8 @@ const todayStr = () => fmtDate(new Date());
 const monthPrefix = (y,m) => y + '-' + pad(m+1);
 const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2,10);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('gesturechange',e=>e.preventDefault());
 const $ = id => document.getElementById(id);
 
 /* ---------- 状態 ---------- */
