@@ -286,7 +286,38 @@ let selDay = todayStr(), editId = null, pending = null;
 const USE_REMOTE = !!(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
 const MODE = USE_REMOTE ? 'remote' : 'local';
 let sb = null, sbUser = null;
-if (USE_REMOTE) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// ログイン保持用ストレージ：IndexedDB を本命にし、localStorage にも控えを残す。
+// iPhoneのホーム画面アプリでは localStorage だけだと消えやすいための対策。
+const idbStore = {
+  db: null,
+  open(){ return new Promise((res, rej) => {
+    if(this.db) return res(this.db);
+    const rq = indexedDB.open('ledger-app', 1);
+    rq.onupgradeneeded = () => { rq.result.createObjectStore('kv'); };
+    rq.onsuccess = () => { this.db = rq.result; res(this.db); };
+    rq.onerror = () => rej(rq.error);
+  }); },
+  async getItem(key){
+    try{ const db = await this.open();
+      const v = await new Promise((res, rej) => { const rq = db.transaction('kv').objectStore('kv').get(key); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => rej(rq.error); });
+      if(v != null) return v;
+    }catch(e){}
+    try{ return localStorage.getItem(key); }catch(e){ return null; }
+  },
+  async setItem(key, value){
+    try{ localStorage.setItem(key, value); }catch(e){}
+    try{ const db = await this.open();
+      await new Promise((res, rej) => { const rq = db.transaction('kv','readwrite').objectStore('kv').put(value, key); rq.onsuccess = () => res(); rq.onerror = () => rej(rq.error); });
+    }catch(e){}
+  },
+  async removeItem(key){
+    try{ localStorage.removeItem(key); }catch(e){}
+    try{ const db = await this.open();
+      await new Promise((res, rej) => { const rq = db.transaction('kv','readwrite').objectStore('kv').delete(key); rq.onsuccess = () => res(); rq.onerror = () => rej(rq.error); });
+    }catch(e){}
+  }
+};
+if (USE_REMOTE) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { storage: idbStore, persistSession: true, autoRefreshToken: true } });
 
 function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
 function loadLocal(){
