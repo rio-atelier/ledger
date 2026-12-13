@@ -352,6 +352,7 @@
 
   body.kb #tabbar{display:none}
   body[data-view="form"]{overflow:hidden}
+  body[data-view="form"] #tabbar{display:none}
   body[data-view="form"] #viewForm{display:flex;flex-direction:column;height:var(--vvh,100dvh);overflow:hidden}
   body[data-view="form"] #panelChat{display:flex;flex-direction:column;flex:1;min-height:0}
   body[data-view="form"] #chatCard{flex:1;display:flex;flex-direction:column;min-height:0}
@@ -562,7 +563,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v67</p>
+        <p class="note" style="margin-top:6px">アプリの版：v68</p>
       </div>
     </div>
 
@@ -918,6 +919,7 @@ function show(view){
   $('tabSettings').classList.toggle('on', tab === 'settings');
   if(view === 'cal') renderCal();
   if(view === 'form' && typeof rioGreet === 'function') rioGreet();
+  if(window.__syncKb) setTimeout(window.__syncKb, 0);
   if(view === 'report') renderReport();
   if(view === 'history') renderHistory();
   if(view === 'set-budget') renderBudgetEditor();
@@ -1724,7 +1726,18 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){ naviga
     var open = (maxVV - vv.height) > 100;
     document.body.classList.toggle('kb', open);
     document.documentElement.style.setProperty('--vvh', vv.height + 'px');
+    var vf = document.getElementById('viewForm');
+    if(vf){
+      if(document.body.dataset.view === 'form' && !vf.classList.contains('hidden')){
+        var top = vf.getBoundingClientRect().top;
+        vf.style.height = Math.max(300, Math.round(vv.height - top)) + 'px';
+      } else {
+        vf.style.height = '';
+      }
+    }
   }
+  window.__syncKb = syncKb;
+  window.addEventListener('orientationchange', function(){ maxVV = 0; setTimeout(syncKb, 300); });
   if(window.visualViewport){
     window.visualViewport.addEventListener('resize', syncKb);
     window.visualViewport.addEventListener('scroll', syncKb);
