@@ -549,7 +549,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v60</p>
+        <p class="note" style="margin-top:6px">アプリの版：v61</p>
       </div>
     </div>
 
@@ -904,6 +904,7 @@ function show(view){
   $('tabHistory').classList.toggle('on', tab === 'history');
   $('tabSettings').classList.toggle('on', tab === 'settings');
   if(view === 'cal') renderCal();
+  if(view === 'form' && typeof rioGreet === 'function') rioGreet();
   if(view === 'report') renderReport();
   if(view === 'history') renderHistory();
   if(view === 'set-budget') renderBudgetEditor();
