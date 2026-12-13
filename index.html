@@ -352,7 +352,7 @@
 
   body.kb #tabbar{display:none}
   body[data-view="form"]{overflow:hidden}
-  body[data-view="form"] #viewForm{display:flex;flex-direction:column}
+  body[data-view="form"] #viewForm{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;z-index:40;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px}
   body[data-view="form"] #panelChat{display:flex;flex-direction:column;flex:1;min-height:0;padding-bottom:96px}
   body[data-view="form"] #panelChat.hidden{display:none}
   body.kb[data-view="form"] #panelChat{padding-bottom:0}
@@ -563,7 +563,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v78</p>
+        <p class="note" style="margin-top:6px">アプリの版：v79</p>
       </div>
     </div>
 
@@ -1728,12 +1728,6 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){ naviga
     var wasKb = document.body.classList.contains('kb');
     document.body.classList.toggle('kb', open);
     document.documentElement.style.setProperty('--vvh', vv.height + 'px');
-    var vf = document.getElementById('viewForm');
-    if(vf){
-      if(document.body.dataset.view === 'form' && !vf.classList.contains('hidden')){
-        vf.style.height = Math.max(300, Math.round(vv.height - vf.getBoundingClientRect().top)) + 'px';
-      } else { vf.style.height = ''; }
-    }
     if(open && !wasKb){
       var cl = document.getElementById('chatLog');
       if(cl) setTimeout(function(){ cl.scrollTop = cl.scrollHeight; }, 60);
