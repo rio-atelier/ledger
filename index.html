@@ -354,11 +354,11 @@
   body[data-view="form"]{overflow:hidden}
   body[data-view="form"] #viewForm{display:flex;flex-direction:column}
   body[data-view="form"] #panelChat{display:flex;flex-direction:column;flex:1;min-height:0;padding-bottom:96px}
+  body[data-view="form"] #panelChat.hidden{display:none}
   body.kb[data-view="form"] #panelChat{padding-bottom:0}
   body[data-view="form"] #chatCard{flex:1;display:flex;flex-direction:column;min-height:0}
   body[data-view="form"] #chatLog{flex:1 1 auto;height:auto;max-height:none;min-height:0}
   body[data-view="form"] #panelManual{flex:1;min-height:0;overflow-y:auto}
-  body.kb[data-view="form"] #chips,body.kb[data-view="form"] #chipsEmpty{display:none}
 </style>
 </head>
 <body>
@@ -563,7 +563,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v77</p>
+        <p class="note" style="margin-top:6px">アプリの版：v78</p>
       </div>
     </div>
 
@@ -624,10 +624,11 @@
           <button class="main" id="chatParse">送る</button>
         </div>
       </div>
-      <div class="chips" id="chips" style="margin-top:12px"></div>
-      <p class="note hidden" id="chipsEmpty">「よく買うもの」はまだ登録がありません。</p>
       </div>
       <div id="panelManual" class="hidden">
+      <p class="label" style="font-family:'Noto Serif JP',serif;color:#53627F;margin:2px 2px 8px">いつもの</p>
+      <div class="chips" id="chips" style="margin-bottom:14px"></div>
+      <p class="note hidden" id="chipsEmpty">「よく買うもの」はまだ登録がありません。</p>
       <div class="card formgrid" id="formCard">
         <p class="label" id="formTitle">取引を追加</p>
         <label>日付</label><input type="date" id="fDate">
