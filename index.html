@@ -84,7 +84,9 @@
   .txrow button{padding:4px 8px;font-size:11px;background:#fff;border:1px solid #CFCBE2;border-radius:4px;color:#62647C;cursor:pointer}
   .note{font-size:11px;color:#8A8CA3;line-height:1.6}
   .formgrid label{font-size:12px;color:#8A8CA3;display:block;margin-bottom:2px}
-  .edrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+  .edrow{display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+  .edrow input,.edrow select{min-width:0}
+  .edrow .grow{flex:1 1 130px}
   .edrow input,.edrow select{margin-bottom:0;padding:7px;font-size:13px}
   .edrow .grow{flex:1}
   .edrow button{padding:6px 9px;font-size:12px;background:#fff;border:1px solid #CFCBE2;border-radius:4px;color:#62647C;cursor:pointer;white-space:nowrap}
@@ -382,7 +384,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v13</p>
+        <p class="note" style="margin-top:6px">アプリの版：v14</p>
       </div>
     </div>
 
@@ -395,6 +397,10 @@
         </div>
         <div class="pills" style="margin-bottom:10px"><button class="pill on" id="repExp" type="button">支出</button><button class="pill" id="repInc" type="button">収入</button></div>
         <div class="rep-wrap"><div id="repDonut"></div><div class="legend" id="repLegend"></div></div>
+      </div>
+      <div class="card">
+        <p class="label">月カレンダー（日をタップでカレンダーへ）</p>
+        <div class="cal" id="repCal"></div>
       </div>
       <div class="card">
         <p class="label">月ごとの推移</p>
@@ -796,6 +802,18 @@ function renderReport(){
     bars += '<div class="barcol' + (x.cur ? ' cur' : '') + '"><span class="bv">' + (x.sum ? (x.sum >= 10000 ? (Math.round(x.sum / 1000) / 10) + '万' : yen(x.sum)) : '') + '</span><div class="bfill" style="height:' + h + 'px"></div><span class="bl">' + x.label + '</span></div>';
   });
   $('repBars').innerHTML = bars;
+  const first = new Date(viewYear, viewMonth, 1);
+  const startDow = first.getDay();
+  const daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
+  let ch = ['日','月','火','水','木','金','土'].map(d => '<div class="dow">' + d + '</div>').join('');
+  for(let i = 0; i < startDow; i++) ch += '<div class="day empty"></div>';
+  for(let d = 1; d <= daysInMonth; d++){
+    const ds = mp + '-' + pad(d);
+    const dsum = store.tx.filter(t => t.date === ds && t.kind === repKind).reduce((sm,t) => sm + t.amount, 0);
+    ch += '<div class="day" data-rday="' + ds + '">' + d + (dsum ? '<span class="sum">' + yen(dsum) + '</span>' : '') + '</div>';
+  }
+  $('repCal').innerHTML = ch;
+  document.querySelectorAll('[data-rday]').forEach(el => el.onclick = () => { selDay = el.dataset.rday; show('cal'); });
 }
 $('repExp').onclick = () => { repKind = 'expense'; renderReport(); };
 $('repInc').onclick = () => { repKind = 'income'; renderReport(); };
@@ -951,11 +969,11 @@ function syncFavEditor(){
 }
 function renderFavEditor(){
   $('favRows').innerHTML = store.favorites.length ? store.favorites.map((f,i) =>
-    '<div class="edrow"><input type="text" class="grow" data-fi="' + i + '" data-ff="name" value="' + esc(f.name) + '">' +
-    '<input type="number" data-fi="' + i + '" data-ff="amount" value="' + f.amount + '" style="width:95px">' +
+    '<div style="margin-bottom:12px"><div class="edrow"><input type="text" class="grow" data-fi="' + i + '" data-ff="name" value="' + esc(f.name) + '"></div>' +
+    '<div class="edrow"><input type="number" data-fi="' + i + '" data-ff="amount" value="' + f.amount + '" style="width:95px">' +
     '<select data-fi="' + i + '" data-ff="category" style="width:108px">' + catOpts(f.category) + '</select>' +
     '<select data-fi="' + i + '" data-ff="payment" style="width:118px">' + payOpts(f.payment || 'rakuten_card') + '</select>' +
-    '<button data-fdel="' + i + '">削除</button></div>').join('') : '<p class="note">まだ登録がありません。</p>';
+    '<button data-fdel="' + i + '">削除</button></div></div>').join('') : '<p class="note">まだ登録がありません。</p>';
   $('favNewCat').innerHTML = catOpts('食費');
   $('favNewPay').innerHTML = payOpts('rakuten_card');
   document.querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => { syncFavEditor(); store.favorites.splice(Number(b.dataset.fdel), 1); renderFavEditor(); });
@@ -979,11 +997,11 @@ function syncRecEditor(){
 }
 function renderRecEditor(){
   $('recRows').innerHTML = store.recurring.length ? store.recurring.map((r,i) =>
-    '<div class="edrow"><input type="text" class="grow" data-ri="' + i + '" data-rf="name" value="' + esc(r.name) + '">' +
-    '<input type="number" data-ri="' + i + '" data-rf="day" value="' + r.day + '" style="width:58px">' +
+    '<div style="margin-bottom:12px"><div class="edrow"><input type="text" class="grow" data-ri="' + i + '" data-rf="name" value="' + esc(r.name) + '"></div>' +
+    '<div class="edrow"><input type="number" data-ri="' + i + '" data-rf="day" value="' + r.day + '" style="width:58px">' +
     '<input type="number" data-ri="' + i + '" data-rf="amount" value="' + r.amount + '" style="width:100px">' +
     '<select data-ri="' + i + '" data-rf="category" style="width:108px">' + catOpts(r.category) + '</select>' +
-    '<button data-rdel="' + i + '">削除</button></div>').join('') : '<p class="note">まだ登録がありません。</p>';
+    '<button data-rdel="' + i + '">削除</button></div></div>').join('') : '<p class="note">まだ登録がありません。</p>';
   $('recNewCat').innerHTML = catOpts('住居費');
   document.querySelectorAll('[data-rdel]').forEach(b => b.onclick = () => { syncRecEditor(); store.recurring.splice(Number(b.dataset.rdel), 1); renderRecEditor(); });
 }

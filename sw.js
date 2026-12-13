@@ -1,4 +1,4 @@
-const CACHE = 'ledger-web-prod-v13';
+const CACHE = 'ledger-web-prod-v14';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './bunny.webp'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));
