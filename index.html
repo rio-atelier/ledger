@@ -566,7 +566,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v85</p>
+        <p class="note" style="margin-top:6px">アプリの版：v86</p>
       </div>
     </div>
 
@@ -1384,6 +1384,12 @@ const KEYWORDS = [
   [/サブスク/, 'サブスク'],
   [/おにぎり|パン|コンビニ|ごはん|ラーメン|ドリンク|寿司|カップ|食/, '食費']
 ];
+function isSimpleText(text){
+  if(!text || text.length > 24) return false;
+  if(/[、。，,\n]/.test(text)) return false;
+  if((text.match(/\d[\d,]*\s*円/g) || []).length > 1) return false;
+  return true;
+}
 function parseChat(text){
   const mYen = text.match(/(\d[\d,]*)\s*円/);
   const mTrail = !mYen ? text.match(/(\d[\d,]*)\s*$/) : null;
@@ -1675,8 +1681,14 @@ $('chatParse').onclick = async () => {
     chatFollowUp(text); return;
   }
   const quick = text ? parseChat(text) : null;
-  const confident = !!quick && quick.amount !== null && quick.matched && !pendingImage;
+  const confident = !!quick && quick.amount !== null && quick.matched && !pendingImage && (quick.split || !/と/.test(text));
   if(confident){
+    chatCtx = { text:text, items:(quick.split || [quick]), questions:[] };
+    showProposalBubble(); return;
+  }
+  // 品名＋金額だけの短い文は、カテゴリが分からなくても即提案する（直すのはお嬢）
+  const simple = !!quick && quick.amount !== null && !pendingImage && !/と/.test(text) && isSimpleText(text);
+  if(simple){
     chatCtx = { text:text, items:(quick.split || [quick]), questions:[] };
     showProposalBubble(); return;
   }
