@@ -564,7 +564,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v82</p>
+        <p class="note" style="margin-top:6px">アプリの版：v83</p>
       </div>
     </div>
 
@@ -1583,18 +1583,23 @@ function showProposalBubble(){
     msg.remove(); showProposalBubble();
   });
   bub.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
-    syncChatRows(bub);
+    syncChatRows(bub); freezeBubble(bub);
     const q = chatCtx.questions[Number(b.dataset.q)];
     sayMe(esc(b.dataset.choice));
     chatFollowUp('「' + (q ? q.prompt || '' : '') + '」→ ' + b.dataset.choice);
   });
   const saveBtn = bub.querySelector('[data-act="save"]');
   if(saveBtn) saveBtn.onclick = () => chatSave(bub);
-  bub.querySelector('[data-act="cancel"]').onclick = () => { chatCtx = null; sayRio('了解、お嬢。やめとくね。'); };
+  bub.querySelector('[data-act="cancel"]').onclick = () => { freezeBubble(bub); chatCtx = null; sayRio('了解、お嬢。やめとくね。'); };
   chatScroll();
+}
+function freezeBubble(bub){
+  if(!bub) return;
+  bub.querySelectorAll('button,input,select,textarea').forEach(el => { el.disabled = true; });
 }
 async function chatSave(bub){
   if(!chatCtx) return;
+  freezeBubble(bub);
   syncChatRows(bub);
   const items = chatCtx.items.filter(t => t.amount > 0);
   if(!items.length){ sayRio('金額が入ってる項目がないみたい。金額を入れてからもう一度押してね、お嬢。'); return; }
