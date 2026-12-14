@@ -566,7 +566,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v84</p>
+        <p class="note" style="margin-top:6px">アプリの版：v85</p>
       </div>
     </div>
 
@@ -1422,7 +1422,31 @@ function parseChat(text){
       }
     }
   }
-  return { date:date, kind:'expense', amount:amount, category:category, payment:payment, memo:memo, matched:matched };
+  let split = null;
+  if(amount !== null && amount >= 650){
+    const hira2 = str => String(str).replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+    const textH = hira2(text);
+    const hasStore = /(ローソン|セブン|ファミマ|ファミリーマート|コンビニ)/.test(text);
+    if(/たばこ/.test(textH) && (hasStore || /残り/.test(text))){
+      const cm = textH.match(/たばこ\s*(\d+)\s*(箱|つ|個|パック|本)?/) || textH.match(/(\d+)\s*(箱|つ|個|パック|本)\s*の?\s*たばこ/);
+      const cnt = cm ? Math.max(1, parseInt(cm[1], 10)) : 1;
+      let unit = 500;
+      const favs2 = (typeof store !== 'undefined' && store && store.favorites) || [];
+      for(const f of favs2){ if(f && (f.category === 'たばこ' || hira2(f.name || '').indexOf('たばこ') >= 0)){ unit = Number(f.amount) || 500; break; } }
+      const tob = unit * cnt, rest = amount - tob;
+      if(rest > 0){
+        let restCat = '食費';
+        const rm = text.match(/残りは\s*([^\s。、,，]+)/);
+        if(rm){ for(const [re,c] of KEYWORDS){ if(re.test(rm[1])){ restCat = c; break; } } }
+        const storeName = /ローソン/.test(text) ? 'ローソン' : /セブン/.test(text) ? 'セブン' : /ファミマ|ファミリーマート/.test(text) ? 'ファミマ' : 'コンビニ';
+        split = [
+          { date:date, kind:'expense', amount:tob, category:'たばこ', payment:payment, memo:'たばこ' + (cnt > 1 ? ' ×' + cnt : '') },
+          { date:date, kind:'expense', amount:rest, category:restCat, payment:payment, memo:storeName }
+        ];
+      }
+    }
+  }
+  return { date:date, kind:'expense', amount:amount, category:category, payment:payment, memo:memo, matched:matched, split:split };
 }
 /* ---------- AI 読み取り（Supabase Edge Function 経由） ----------
    画像がある時、または簡易ルールで確信が持てない時に使う。
@@ -1653,7 +1677,7 @@ $('chatParse').onclick = async () => {
   const quick = text ? parseChat(text) : null;
   const confident = !!quick && quick.amount !== null && quick.matched && !pendingImage;
   if(confident){
-    chatCtx = { text:text, items:[quick], questions:[] };
+    chatCtx = { text:text, items:(quick.split || [quick]), questions:[] };
     showProposalBubble(); return;
   }
   chatBusy = true;
@@ -1674,11 +1698,11 @@ $('chatParse').onclick = async () => {
     if(authLike){ sayRio('ごめん、お嬢。ログインが切れちゃってるみたい。入り直せるように、ログイン画面を出すね。'); needRelogin = true; }
     else sayRio('ごめん、お嬢。今AIが使えないみたい（' + esc(e && e.message ? e.message : '接続エラー') + '）。');
     if(quick && quick.amount !== null){
-      chatCtx = { text:text, items:[quick], questions:[] };
+      chatCtx = { text:text, items:(quick.split || [quick]), questions:[] };
       sayRio('代わりに簡易ルールで読み取ったよ。これでどう、お嬢？');
       showProposalBubble();
     } else if(quick){
-      chatCtx = { text:text, items:[quick], questions:[], awaitingAmount:true };
+      chatCtx = { text:text, items:(quick.split || [quick]), questions:[], awaitingAmount:true };
       sayRio('「' + esc(quick.memo || text) + '」だね。金額だけ教えて、お嬢？');
     }
     clearImage();
