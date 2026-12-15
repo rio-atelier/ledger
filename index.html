@@ -353,6 +353,14 @@
   body.kb #tabbar{display:none}
   body.kb[data-view="form"] #viewForm{top:var(--vvt,0px);height:var(--vvh,100dvh)}
   body[data-view="form"] #panelManual{padding-bottom:110px}
+  .cfm-back{position:fixed;inset:0;z-index:300;background:rgba(83,98,127,.38);display:flex;align-items:center;justify-content:center;padding:20px}
+  .cfm-back.hidden{display:none}
+  .cfm-card{background:#FEFBFF;border:1px solid #DFE6F2;border-radius:20px;box-shadow:0 18px 40px rgba(83,98,127,.20),0 4px 12px rgba(131,158,210,.14);padding:22px 18px 18px;width:min(320px,88vw);text-align:center}
+  .cfm-msg{font-size:14px;color:#53627F;margin:0 0 18px;line-height:1.7}
+  .cfm-row{display:flex;gap:10px}
+  .cfm-row .btn{flex:1}
+  .cfm-del{background:linear-gradient(180deg,#E7BFD1,#D89FB4);border:1px solid #D89FB4;color:#fff;font-weight:600}
+  .cfm-del:active{transform:translateY(1px)}
   /* レポートのグラフをPearl Blue Bunnyカラーへ */
   .donut-num{fill:#53627F}
   .donut-cap{fill:#8995AA}
@@ -576,7 +584,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v89</p>
+        <p class="note" style="margin-top:6px">アプリの版：v90</p>
       </div>
     </div>
 
@@ -1143,10 +1151,23 @@ function fillSearchFilters(){
 function txRowHtml(t){
   return '<div class="txrow">' + catIcon(t.category, true) + '<span class="m">' + esc(t.date.replace(/-/g,'/')) + ' ' + esc(t.memo || '（メモなし）') + '<br><span class="c">' + esc(t.category) + ' ・ ' + payLabel(t.payment) + (t.kind === 'income' ? ' ・ 収入' : '') + '</span></span><span class="a">' + yen(t.amount) + '</span><button class="opbtn" data-edit="' + t.id + '"><img src="icons/op-edit.png" alt="編集"></button><button class="opbtn" data-del="' + t.id + '"><img src="icons/op-del.png" alt="削除"></button></div>';
 }
+/* アプリ内確認モーダル（ネイティブconfirmは自動操作で扱えないため） */
+let cfmResolve = null;
+function askConfirm(msg){
+  return new Promise(res => {
+    cfmResolve = res;
+    $('cfmMsg').textContent = msg;
+    $('cfmBack').classList.remove('hidden');
+  });
+}
+function cfmDone(v){
+  $('cfmBack').classList.add('hidden');
+  if(cfmResolve){ const r = cfmResolve; cfmResolve = null; r(v); }
+}
 function bindTxButtons(scope, ret){
   scope.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { openForm(b.dataset.edit, ret || 'history'); });
   scope.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
-    if(confirm('この取引を削除しますか？')){ await persistDelete(b.dataset.del); renderAll(); runSearch(); if($('checkResults').innerHTML) runChecks(); }
+    if(await askConfirm('この取引を削除しますか？')){ await persistDelete(b.dataset.del); renderAll(); runSearch(); if($('checkResults').innerHTML) runChecks(); }
   });
 }
 function runSearch(){
@@ -1329,7 +1350,7 @@ function renderDay(){
     : '<p class="note">この日の取引はありません。</p>';
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openForm(b.dataset.edit));
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
-    if(confirm('この取引を削除しますか？')){ await persistDelete(b.dataset.del); renderAll(); }
+    if(await askConfirm('この取引を削除しますか？')){ await persistDelete(b.dataset.del); renderAll(); }
   });
 }
 
@@ -1937,6 +1958,17 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){ naviga
   window.addEventListener('resize', close);
   new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType===1){ if(n.tagName==='INPUT' && n.type==='date') enhance(n); else if(n.querySelectorAll) n.querySelectorAll('input[type="date"]').forEach(enhance); } }); }); }).observe(document.body,{childList:true,subtree:true});
   all(document);
+})();
+</script>
+<script>
+(function(){
+  const back = document.createElement('div');
+  back.className = 'cfm-back hidden'; back.id = 'cfmBack';
+  back.innerHTML = '<div class="cfm-card"><p class="cfm-msg" id="cfmMsg"></p><div class="cfm-row"><button type="button" class="btn ghost" id="cfmNo">キャンセル</button><button type="button" class="btn cfm-del" id="cfmYes">削除する</button></div></div>';
+  document.body.appendChild(back);
+  document.getElementById('cfmYes').addEventListener('click', () => cfmDone(true));
+  document.getElementById('cfmNo').addEventListener('click', () => cfmDone(false));
+  back.addEventListener('click', e => { if(e.target === back) cfmDone(false); });
 })();
 </script>
 </body>
