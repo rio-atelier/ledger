@@ -2,3 +2,5 @@ project_id = "nemu-ledger"
 
 [functions.ai-parse]
 verify_jwt = true
+[functions.recipe-parse]
+verify_jwt = true
