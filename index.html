@@ -584,7 +584,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v90</p>
+        <p class="note" style="margin-top:6px">アプリの版：v91</p>
       </div>
     </div>
 
@@ -1413,16 +1413,17 @@ const KEYWORDS = [
   [/ガス|水道|電気/, '水道光熱費'],
   [/スマホ|通信/, '通信費'],
   [/サブスク/, 'サブスク'],
-  [/おにぎり|パン|コンビニ|ごはん|ラーメン|ドリンク|寿司|カップ|食/, '食費']
+  [/おにぎり|パン|コンビニ|ごはん|ラーメン|ドリンク|寿司|カップ|お菓子|おかし|スナック|食/, '食費']
 ];
 function isSimpleText(text){
   if(!text || text.length > 24) return false;
   if(/[、。，,\n]/.test(text)) return false;
-  if((text.match(/\d[\d,]*\s*円/g) || []).length > 1) return false;
+  if((text.match(/\d[\d,]*\s*(円|えん|エン)/g) || []).length > 1) return false;
   return true;
 }
 function parseChat(text){
-  const mYen = text.match(/(\d[\d,]*)\s*円/);
+  text = String(text).replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+  const mYen = text.match(/(\d[\d,]*)\s*(円|えん|エン)/);
   const mTrail = !mYen ? text.match(/(\d[\d,]*)\s*$/) : null;
   const m = mYen || mTrail;
   let amount = m ? parseInt(m[1].replace(/,/g,''), 10) : null;
@@ -1436,7 +1437,7 @@ function parseChat(text){
   else if(/PayPay|ペイペイ/.test(text)) payment = 'paypay';
   else if(/ゆうちょ/.test(text)) payment = 'yucho';
   else if(/現金/.test(text)) payment = 'cash';
-  let memo = text.replace(/(\d[\d,]*)\s*円/,'').replace(/昨日|一昨日|今日/g,'').replace(/現金で払った|現金|で買った|買った|払った|で/g,' ').trim() || text;
+  let memo = text.replace(/(\d[\d,]*)\s*(円|えん|エン)/,'').replace(/昨日|一昨日|今日/g,'').replace(/現金で払った|現金|で買った|買った|払った|で/g,' ').trim() || text;
   if(mTrail){ const mm = memo.replace(/\d[\d,]*\s*$/,'').trim(); if(mm) memo = mm; }
   if(amount === null){
     // 金額の指定が無くても、「よく買うもの」の名前が入っていたらその金額を使う（個数があれば掛ける）
