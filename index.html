@@ -597,7 +597,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v94</p>
+        <p class="note" style="margin-top:6px">アプリの版：v95</p>
       </div>
     </div>
 
@@ -723,7 +723,6 @@ const SEED_BUDGETS = [
   {"category":"食費","amount":40000,"kind":"managed"},
   {"category":"たばこ","amount":10000,"kind":"managed"},
   {"category":"日用品","amount":4000,"kind":"managed"},
-  {"category":"買い物","amount":4000,"kind":"managed"},
   {"category":"交通費","amount":8000,"kind":"managed"},
   {"category":"課金","amount":20000,"kind":"managed"},
   {"category":"その他","amount":5000,"kind":"managed"},
@@ -739,7 +738,7 @@ const PAYMENTS = { rakuten_card:'楽天カード', rakuten_pay:'楽天ペイ', p
 function normPay(p){ if(p === 'card') return 'rakuten_card'; return PAYMENTS[p] ? p : 'rakuten_card'; }
 function payLabel(p){ return PAYMENTS[normPay(p)] || '楽天カード'; }
 function payOpts(sel){ const cur = normPay(sel); return Object.keys(PAYMENTS).filter(k => k !== 'other').map(k => '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + PAYMENTS[k] + '</option>').join(''); }
-const CATEGORIES = ["食費","たばこ","日用品","買い物","交通費","課金","サブスク","住居費","水道光熱費","通信費","服・美容","遊び・趣味","その他","給与","ポイント獲得"];
+const CATEGORIES = ["食費","たばこ","日用品","交通費","課金","サブスク","住居費","水道光熱費","通信費","服・美容","遊び・趣味","その他","給与","ポイント獲得"];
 
 /* ---------- 共通ユーティリティ ---------- */
 const KEY = 'ledgerWebProdV1';
@@ -1437,9 +1436,8 @@ $('formSave').onclick = async () => {
 const KEYWORDS = [
   [/たばこ|タバコ/, 'たばこ'],
   [/タクシー|電車|バス|チャージ|交通|PASMO|Suica|切符|駐車場|ガソリン/, '交通費'],
-  [/美容室|美容院|ネイル|コスメ|化粧品|ヘアサロン/, '服・美容'],
-  [/薬局|ドラッグ|洗剤|シャンプー|日用品|ゴミ袋|ごみ袋|ティッシュ|マツキヨ|マツモトキヨシ|ウエルシア|スギ薬局|ツルハ/, '日用品'],
-  [/通販|服|スカート|ニット|靴|Amazon|アマゾン|ユニクロ|しまむら|ニトリ|ダイソー|セリア|百均|100均|ドンキ/, '買い物'],
+  [/美容室|美容院|ネイル|コスメ|化粧品|ヘアサロン|服|スカート|ニット|靴|ユニクロ|しまむら|SHEIN|シーイン|GRL|グレイル/, '服・美容'],
+  [/薬局|ドラッグ|洗剤|シャンプー|日用品|ゴミ袋|ごみ袋|ティッシュ|マツキヨ|マツモトキヨシ|ウエルシア|スギ薬局|ツルハ|Amazon|アマゾン|ダイソー|セリア|百均|100均|ニトリ/, '日用品'],
   [/課金|ゲーム/, '課金'],
   [/家賃/, '住居費'],
   [/ガス|水道|電気/, '水道光熱費'],
