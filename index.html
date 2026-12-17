@@ -584,7 +584,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v92</p>
+        <p class="note" style="margin-top:6px">アプリの版：v93</p>
       </div>
     </div>
 
@@ -1500,7 +1500,11 @@ function setAiNote(msg){
   if(msg){ el.textContent = msg; el.classList.remove('hidden'); }
   else { el.textContent = ''; el.classList.add('hidden'); }
 }
-function clearImage(){
+const DRAFT_KEY = 'ledger-draft-img';
+function saveDraft(){ try{ if(pendingImage) localStorage.setItem(DRAFT_KEY, JSON.stringify({ dataUrl: pendingImage.dataUrl, ts: Date.now() })); }catch(e){} }
+function dropDraft(){ try{ localStorage.removeItem(DRAFT_KEY); }catch(e){} }
+function clearImage(keepDraft){
+  if(!keepDraft) dropDraft();
   pendingImage = null;
   $('imgThumb').removeAttribute('src');
   $('imgPrev').classList.remove('show');
@@ -1520,6 +1524,7 @@ function loadImageFile(file){
     URL.revokeObjectURL(url);
     const dataUrl = cv.toDataURL('image/jpeg', 0.85);
     pendingImage = { base64: dataUrl.split(',')[1], mime: 'image/jpeg', dataUrl: dataUrl };
+    saveDraft();
     $('imgThumb').src = dataUrl;
     $('imgPrev').classList.add('show');
   };
@@ -1602,10 +1607,25 @@ function sayRio(html){
   d.innerHTML = '<div class="ava"><img src="assets/rio-bunny.webp" alt="璃央"></div><div class="mcol"><div class="mname">璃央</div><div class="bub">' + html + '</div></div>';
   $('chatLog').appendChild(d); chatScroll(); return d;
 }
+function restoreDraft(){
+  if(pendingImage) return false;
+  try{
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    if(!d || !d.dataUrl || (Date.now() - (d.ts || 0)) > 24 * 60 * 60 * 1000){ dropDraft(); return false; }
+    pendingImage = { base64: d.dataUrl.split(',')[1], mime: 'image/jpeg', dataUrl: d.dataUrl };
+    $('imgThumb').src = d.dataUrl;
+    $('imgPrev').classList.add('show');
+    return true;
+  }catch(e){ return false; }
+}
 function rioGreet(){
   const log = $('chatLog');
-  if(log && log.childElementCount === 0)
-    sayRio('お嬢、今日は何を買ったの？<br>適当に書いてくれたら読み取るよ。レシートの写真でもOKだよ。');
+  if(log && log.childElementCount === 0){
+    if(restoreDraft()) sayRio('お嬢、さっきのレシートの写真、残しといたよ。<br>そのまま「送る」を押せば、もう一回読み取るよ。いらなかったら写真の×で消してね。');
+    else sayRio('お嬢、今日は何を買ったの？<br>適当に書いてくれたら読み取るよ。レシートの写真でもOKだよ。');
+  }
 }
 function propRowsHtml(items){
   return items.map((t,i) =>
@@ -1656,7 +1676,7 @@ function showProposalBubble(){
   });
   const saveBtn = bub.querySelector('[data-act="save"]');
   if(saveBtn) saveBtn.onclick = () => chatSave(bub);
-  bub.querySelector('[data-act="cancel"]').onclick = () => { freezeBubble(bub); chatCtx = null; sayRio('了解、お嬢。やめとくね。'); };
+  bub.querySelector('[data-act="cancel"]').onclick = () => { freezeBubble(bub); chatCtx = null; dropDraft(); sayRio('了解、お嬢。やめとくね。'); };
   chatScroll();
 }
 function freezeBubble(bub){
@@ -1732,7 +1752,7 @@ $('chatParse').onclick = async () => {
     const r = await callAiParse(text, true);
     waitMsg.remove();
     chatCtx = { text:text, items:r.items, questions:r.questions };
-    clearImage();
+    clearImage(true);
     if(!r.items.length && !r.questions.length){
       chatCtx = null;
       sayRio('ごめん、お嬢。うまく読み取れなかった…。書き方を変えるか、金額だけでも入れて試してみて。');
@@ -1751,7 +1771,7 @@ $('chatParse').onclick = async () => {
       chatCtx = { text:text, items:(quick.split || [quick]), questions:[], awaitingAmount:true };
       sayRio('「' + esc(quick.memo || text) + '」だね。金額だけ教えて、お嬢？');
     }
-    clearImage();
+    clearImage(true);
     if(needRelogin && !quick){
       setTimeout(async () => {
         try{ await sb.auth.signOut(); }catch(e){}
