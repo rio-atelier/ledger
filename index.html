@@ -444,6 +444,10 @@
           <p class="bsub" id="totBudgetLine" style="margin:0;flex:1;text-align:center"></p>
           <div style="width:74px;flex:none;text-align:center;font-size:10px;color:#8A96B2">今月の予算</div>
         </div>
+        <div id="savingsRow" style="display:none;justify-content:space-between;align-items:center;border-top:1px solid #EEF1F7;margin-top:9px;padding-top:9px">
+          <span style="font-size:12px;color:#8A96B2">貯蓄（目安）</span>
+          <span id="totSavings" style="font-family:'Noto Serif JP',serif;font-size:18px;font-weight:600;color:#48577F"></span>
+        </div>
       </div>
 
       <div class="card" id="budgetCard" style="cursor:pointer">
@@ -491,6 +495,15 @@
         <div class="menurow" data-goto="set-cat"><span>カテゴリ</span><span class="arr">›</span></div>
         <div class="menurow" data-goto="set-check"><span>データの点検</span><span class="arr">›</span></div>
         <div class="menurow" data-goto="set-backup"><span>バックアップ</span><span class="arr">›</span></div>
+      </div>
+      <div class="card">
+        <p class="label">貯蓄の基準</p>
+        <p class="note">基準日の実際の残高を入れておくと、ホームに今の貯蓄額（目安）が出ます。基準日より後の収支で自動計算します。</p>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+          <input type="number" id="savBaseAmt" inputmode="numeric" placeholder="基準額（例：293957）" style="flex:1;min-width:0">
+          <input type="date" id="savBaseDate" style="flex:none">
+        </div>
+        <button class="btn" id="savBaseSave" style="margin-top:10px">貯蓄の基準を保存</button>
       </div>
     </div>
 
@@ -584,7 +597,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v93</p>
+        <p class="note" style="margin-top:6px">アプリの版：v94</p>
       </div>
     </div>
 
@@ -742,7 +755,7 @@ document.addEventListener('gesturechange',e=>e.preventDefault());
 const $ = id => document.getElementById(id);
 
 /* ---------- 状態 ---------- */
-function defaultStore(){ return { tx: [], budgets: JSON.parse(JSON.stringify(SEED_BUDGETS)), budget: SEED_BUDGET, favorites: [], recurring: [], categories: CATEGORIES.slice() }; }
+function defaultStore(){ return { tx: [], budgets: JSON.parse(JSON.stringify(SEED_BUDGETS)), budget: SEED_BUDGET, favorites: [], recurring: [], categories: CATEGORIES.slice(), savings: null }; }
 function allCategories(){ return (store.categories && store.categories.length) ? store.categories : CATEGORIES; }
 let store = defaultStore();
 const now0 = new Date();
@@ -809,7 +822,8 @@ async function remoteLoadAll(){
     budget: typeof kv.budget === 'number' ? kv.budget : SEED_BUDGET,
     favorites: Array.isArray(kv.favorites) ? kv.favorites : [],
     recurring: Array.isArray(kv.recurring) ? kv.recurring : [],
-    categories: (Array.isArray(kv.categories) && kv.categories.length) ? kv.categories : CATEGORIES.slice()
+    categories: (Array.isArray(kv.categories) && kv.categories.length) ? kv.categories : CATEGORIES.slice(),
+    savings: (kv.savings && typeof kv.savings.base === 'number' && kv.savings.baseDate) ? kv.savings : null
   };
   // 初回ログイン時（設定がまだ無い）だけ、予算の初期設定を保存する
   if(!s.data || s.data.length === 0) await remoteSaveSettings();
@@ -821,7 +835,8 @@ async function remoteSaveSettings(){
     { user_id: sbUser.id, key:'budget',    value: store.budget },
     { user_id: sbUser.id, key:'favorites', value: store.favorites },
     { user_id: sbUser.id, key:'recurring', value: store.recurring },
-    { user_id: sbUser.id, key:'categories', value: store.categories || CATEGORIES }
+    { user_id: sbUser.id, key:'categories', value: store.categories || CATEGORIES },
+    { user_id: sbUser.id, key:'savings', value: store.savings || null }
   ];
   const r = await sb.from('settings').upsert(rows, { onConflict: 'user_id,key' });
   if(r.error) alert('設定の保存に失敗しました: ' + r.error.message);
@@ -946,6 +961,7 @@ function show(view){
   if(view === 'history') renderHistory();
   if(view === 'set-budget') renderBudgetEditor();
   if(view === 'budget') renderBudgetFull();
+  if(view === 'settings'){ const sv2 = store.savings; if(sv2){ $('savBaseAmt').value = sv2.base; $('savBaseDate').value = sv2.baseDate; } }
   window.scrollTo(0, 0);
 }
 $('tabMain').onclick = () => show('main');
@@ -1102,6 +1118,13 @@ function renderMain(){
   $('totIncome').textContent = yen(inc);
   $('totExpense').textContent = yen(exp);
   $('totBudgetLine').textContent = '予算 ' + yen(store.budget);
+  const sv = store.savings;
+  if(sv && typeof sv.base === 'number' && sv.baseDate){
+    let delta = 0;
+    store.tx.forEach(t => { if(t.date > sv.baseDate) delta += (t.kind === 'income' ? t.amount : -t.amount); });
+    $('totSavings').textContent = yen(sv.base + delta);
+    $('savingsRow').style.display = 'flex';
+  } else $('savingsRow').style.display = 'none';
   const pct = store.budget > 0 ? Math.min(100, Math.round(exp / store.budget * 100)) : 0;
   const circ = 2 * Math.PI * 26;
   $('budgetRing').innerHTML = '<svg width="70" height="70" viewBox="0 0 72 72"><circle cx="36" cy="36" r="26" fill="rgba(255,255,255,.55)" stroke="#DCE9FA" stroke-width="7"/>' +
@@ -1209,6 +1232,14 @@ $('budAdd').onclick = () => {
   if(store.budgets.some(b => b.category === c)){ alert('そのカテゴリの予算は既にあります'); return; }
   store.budgets.push({ category: c, amount: a, kind: $('budNewKind').value });
   renderBudgetEditor();
+};
+$('savBaseSave').onclick = async () => {
+  const amt = parseInt($('savBaseAmt').value, 10);
+  const dt = $('savBaseDate').value;
+  if(!amt || !dt){ alert('基準額と基準日を入れてください'); return; }
+  store.savings = { base: amt, baseDate: dt };
+  await persistSettings(); renderAll();
+  alert('貯蓄の基準を保存しました');
 };
 $('budSave').onclick = async () => { syncBudgetEditor(); await persistSettings(); renderAll(); alert('予算を保存しました'); };
 
