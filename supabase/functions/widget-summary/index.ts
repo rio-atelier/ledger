@@ -40,7 +40,10 @@ Deno.serve(async (req) => {
     `${url}/rest/v1/transactions?user_id=eq.${USER_ID}&select=date,amount,kind`,
     { headers },
   );
-  if (!txRes.ok) return json({ error: "db read failed" }, 502);
+  if (!txRes.ok) {
+    const detail = await txRes.text().catch(() => "");
+    return json({ error: "db read failed", status: txRes.status, detail: detail.slice(0, 300), hasServiceKey: !!serviceKey, serviceKeyPrefix: serviceKey ? serviceKey.slice(0, 12) : null, urlHost: url }, 502);
+  }
   const tx = (await txRes.json()) as { date: string; amount: number; kind: string }[];
 
   const stRes = await fetch(
