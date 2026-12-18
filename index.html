@@ -184,7 +184,7 @@
   button.main,.pill.on,#tabbar .addbtn{background:linear-gradient(135deg,#91A9D8,#B9CCEE)}
   .bar i{background:#91A9D8}
   html,body{overflow-x:hidden}
-  #tabbar{left:10px;right:10px;bottom:10px;border:1px solid rgba(255,255,255,.75);border-radius:26px;box-shadow:0 8px 24px rgba(110,140,190,.18)}
+  #tabbar{left:10px;right:10px;bottom:calc(10px + var(--taboff,0px));border:1px solid rgba(255,255,255,.75);border-radius:26px;box-shadow:0 8px 24px rgba(110,140,190,.18)}
   #viewApp{padding-bottom:104px}
 
   /* ===== v18: Pearl Blue Bunny ボタンセット ===== */
@@ -1856,6 +1856,11 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){ naviga
     document.body.classList.toggle('kb', open);
     document.documentElement.style.setProperty('--vvh', vv.height + 'px');
     document.documentElement.style.setProperty('--vvt', vv.offsetTop + 'px');
+    if(!open){
+      var off = window.innerHeight - vv.height - vv.offsetTop;
+      if(!(off > 0)) off = 0;
+      document.documentElement.style.setProperty('--taboff', off + 'px');
+    }
     if(open && !wasKb){
       var cl = document.getElementById('chatLog');
       if(cl) setTimeout(function(){ cl.scrollTop = cl.scrollHeight; }, 60);
@@ -1872,6 +1877,8 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){ naviga
     setTimeout(syncKb, 350);
   });
   document.addEventListener('focusout', function(){ setTimeout(syncKb, 60); });
+  syncKb();
+  window.addEventListener('load', function(){ syncKb(); setTimeout(syncKb, 300); });
 })();
 </script>
 <script>
