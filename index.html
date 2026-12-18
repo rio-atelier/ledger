@@ -1851,7 +1851,9 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){ naviga
   function syncKb(){
     var vv = window.visualViewport; if(!vv) return;
     if(vv.height > maxVV) maxVV = vv.height;
-    var open = (maxVV - vv.height) > 100;
+    var ae = document.activeElement;
+    var focused = !!(ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable));
+    var open = focused && (maxVV - vv.height) > 100;
     var wasKb = document.body.classList.contains('kb');
     document.body.classList.toggle('kb', open);
     document.documentElement.style.setProperty('--vvh', vv.height + 'px');
@@ -1859,6 +1861,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){ naviga
     if(!open){
       var off = window.innerHeight - vv.height - vv.offsetTop;
       if(!(off > 0)) off = 0;
+      if(off > 140) off = 140;
       document.documentElement.style.setProperty('--taboff', off + 'px');
     }
     if(open && !wasKb){
@@ -1878,7 +1881,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){ naviga
   });
   document.addEventListener('focusout', function(){ setTimeout(syncKb, 60); });
   syncKb();
-  window.addEventListener('load', function(){ syncKb(); setTimeout(syncKb, 300); });
+  window.addEventListener('load', function(){ syncKb(); setTimeout(syncKb, 300); setTimeout(syncKb, 800); setTimeout(syncKb, 1600); });
 })();
 </script>
 <script>
