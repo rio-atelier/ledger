@@ -5,3 +5,6 @@ verify_jwt = true
 
 [functions.widget-summary]
 verify_jwt = false
+
+[functions.ledger-export]
+verify_jwt = false
