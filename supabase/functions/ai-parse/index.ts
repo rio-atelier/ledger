@@ -22,7 +22,22 @@ interface AiParseRequest {
     favorites?: { name: string; amount: number; category: string }[];
     today?: string;
   };
+  followup?: {
+    items?: unknown[];
+    message?: string;
+  };
 }
+
+const FOLLOWUP_PROMPT = `
+# 追加の言葉（フォローアップ）の扱い
+ユーザーの最初の入力と、現在表示中の「登録前の提案（items）」、そしてユーザーの追加の言葉が渡された場合は、会話の続きとして解釈してください。
+- 訂正（支払い方法・カテゴリ・金額・日付・メモ・種類の変更）なら、変更を反映した提案全体を items に返す。
+- 以前の questions への回答なら、それを反映した提案全体を items に返す。
+- 新しい別の買い物の話なら、その取引を items に追加して返す。
+- 取り消しの意思（やめる・キャンセル・いらない等）なら items と questions は空配列にする。
+- items は変更後の全件を返す（一部だけ返さない）。現在の提案の payment は日本語ラベルで渡されるので、出力も同じラベル体系を使う。
+- 出力 JSON には "reply" フィールドも追加し、変更内容を伝える短い一文を入れる（例：「支払いをPASMOに変えたよ、お嬢」）。一人称は「俺」、相手の呼び方は「お嬢」、親しみやすい口調で。
+`;
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -117,7 +132,11 @@ async function handleRequest(req: Request): Promise<Response> {
   const text = (body.text ?? "").trim();
   const imageBase64 = body.imageBase64 ?? "";
   const imageMime = body.imageMime ?? "image/jpeg";
-  if (!text && !imageBase64) {
+  const followup = body.followup ?? null;
+  const followMessage = followup && typeof followup.message === "string"
+    ? followup.message.trim()
+    : "";
+  if (!text && !imageBase64 && !followMessage) {
     return errorResponse("テキストか画像のどちらかが必要です", 400);
   }
   const ctx = body.context ?? {};
@@ -135,9 +154,19 @@ async function handleRequest(req: Request): Promise<Response> {
   // ---- Gemini へのリクエスト組み立て ----
   const contextText =
     `context: ${JSON.stringify({ categories, favorites, today })}`;
-  const userText = text
-    ? `ユーザーの入力:\n${text}\n\n${contextText}`
-    : contextText;
+  let userText: string;
+  if (followup && followMessage) {
+    const curItems = Array.isArray(followup.items) ? followup.items : [];
+    userText =
+      `ユーザーの最初の入力:\n${text}\n\n現在の提案（items）:\n${JSON.stringify(curItems)}\n\nユーザーの追加の言葉:\n${followMessage}\n\n${contextText}`;
+  } else {
+    userText = text
+      ? `ユーザーの入力:\n${text}\n\n${contextText}`
+      : contextText;
+  }
+  const systemPrompt = followup && followMessage
+    ? SYSTEM_PROMPT + FOLLOWUP_PROMPT
+    : SYSTEM_PROMPT;
   const parts: unknown[] = [{ text: userText }];
   if (imageBase64) {
     parts.push({
@@ -149,7 +178,7 @@ async function handleRequest(req: Request): Promise<Response> {
   const geminiUrl =
     "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent";
   const geminiBody = JSON.stringify({
-    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    systemInstruction: { parts: [{ text: systemPrompt }] },
     contents: [{ role: "user", parts }],
     generationConfig: {
       responseMimeType: "application/json",
@@ -199,7 +228,7 @@ async function handleRequest(req: Request): Promise<Response> {
   } catch (_e) {
     return errorResponse("AI の応答を読み取れませんでした", 502);
   }
-  let parsed: { items?: unknown; questions?: unknown };
+  let parsed: { items?: unknown; questions?: unknown; reply?: unknown };
   try {
     // 万一コードフェンスが付いていた場合は外してから解釈する
     const fence = "\u0060\u0060\u0060";
@@ -216,5 +245,6 @@ async function handleRequest(req: Request): Promise<Response> {
   }
   const items = Array.isArray(parsed.items) ? parsed.items : [];
   const questions = Array.isArray(parsed.questions) ? parsed.questions : [];
-  return jsonResponse({ items, questions });
+  const reply = typeof parsed.reply === "string" ? parsed.reply : "";
+  return jsonResponse({ items, questions, reply });
 }
