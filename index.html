@@ -1610,7 +1610,7 @@ async function freshToken(force){
   }
   return sess && sess.access_token ? sess.access_token : null;
 }
-async function callAiParse(text, withImage){
+async function callAiParse(text, withImage, followup){
   if(MODE !== 'remote' || !sb) throw new Error('no-session');
   const token = await freshToken(false);
   if(!token) throw new Error('no-session');
@@ -1622,6 +1622,7 @@ async function callAiParse(text, withImage){
       today: todayStr()
     }
   };
+  if(followup) payload.followup = followup;
   if(withImage && pendingImage){ payload.imageBase64 = pendingImage.base64; payload.imageMime = pendingImage.mime; }
   const post = t => fetch(SUPABASE_URL + '/functions/v1/ai-parse', {
     method: 'POST',
@@ -1635,7 +1636,7 @@ async function callAiParse(text, withImage){
   }
   const data = await res.json().catch(() => null);
   if(!res.ok || !data) throw new Error((data && data.error) || ('HTTP ' + res.status));
-  return { items: (data.items || []).map(aiItemToLocal), questions: Array.isArray(data.questions) ? data.questions : [] };
+  return { items: (data.items || []).map(aiItemToLocal), questions: Array.isArray(data.questions) ? data.questions : [], reply: typeof data.reply === 'string' ? data.reply : '' };
 }
 function categoryOptions(sel){
   const base = allCategories();
@@ -1748,19 +1749,30 @@ async function chatSave(bub){
   chatCtx = null; clearImage(); renderAll();
   sayRio('登録したよ、お嬢！<br>' + names + (items.length > 1 ? '<br>合計 ' + yen(total) + ' だね。' : ''));
 }
+/* 保留中の提案への続きの言葉は、現在の提案ごとAIに渡して文脈で読ませる。
+   訂正・質問への回答・別の買い物の追加をAIが判断し、提案全体を更新して返す。 */
 async function chatFollowUp(followText){
   if(chatBusy || !chatCtx) return;
   chatBusy = true;
-  const waitMsg = sayRio('俺が読み取るね、ちょっと待ってて。');
+  if(chatCtx.bubEl) syncChatRows(chatCtx.bubEl);
   const kept = chatCtx.items.slice();
-  const full = (chatCtx.text ? chatCtx.text + '\n' : '') + '追加の回答：' + followText;
+  const waitMsg = sayRio('俺が読み取るね、ちょっと待ってて。');
+  const fuItems = kept.map(t => ({ date:t.date, amount:t.amount, category:t.category, payment:payLabel(t.payment), memo:t.memo, kind:t.kind }));
   try{
-    const r = await callAiParse(full, true);
-    chatCtx = { text: full, items: r.items.length ? r.items : kept, questions: r.questions };
-    waitMsg.remove(); showProposalBubble();
+    const r = await callAiParse(chatCtx.text || '', false, { items: fuItems, message: followText });
+    waitMsg.remove();
+    if(r.reply) sayRio(esc(r.reply));
+    if(!r.items.length && !r.questions.length){
+      if(r.reply){ chatCtx = null; } // 取り消し等で提案が空になった
+      // reply も無い空応答は読み取り失敗扱い：今の提案はそのまま残す
+      else sayRio('ごめん、お嬢。うまく読み取れなかった…。今の提案はそのまま残してあるよ。');
+    } else {
+      chatCtx = { text:(chatCtx.text ? chatCtx.text + '\n' : '') + followText, items: r.items.length ? r.items : kept, questions: r.questions };
+      showProposalBubble();
+    }
   }catch(e){
     waitMsg.remove();
-    sayRio('ごめん、お嬢。追加の確認ができなかった…。');
+    sayRio('ごめん、お嬢。追加の確認ができなかった…。今の提案はそのまま残してあるよ。');
   }
   chatBusy = false;
 }
@@ -1790,11 +1802,15 @@ $('chatParse').onclick = async () => {
       chatCtx.items[0].amount = parseInt(m[1].replace(/,/g,''), 10);
       chatCtx.awaitingAmount = false;
       showProposalBubble();
-    } else sayRio('ごめん、金額が分からなかった。数字で教えて？（例：500）');
+    } else { chatCtx.awaitingAmount = false; chatFollowUp(text); }
     return;
   }
   // AIからの質問への返事は、続きとして送る
   if(chatCtx && chatCtx.questions && chatCtx.questions.length && text && !pendingImage){
+    chatFollowUp(text); return;
+  }
+  // 提案が保留中の続きの言葉は、現在の提案ごとAIに渡して文脈で読ませる
+  if(chatCtx && chatCtx.items && chatCtx.items.length && text && !pendingImage){
     chatFollowUp(text); return;
   }
   const quick = text ? parseChat(text) : null;
