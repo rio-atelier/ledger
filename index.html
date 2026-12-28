@@ -597,7 +597,7 @@
           <label class="ghost" style="cursor:pointer">Import JSON（読み込み）<input type="file" id="importFile" accept="application/json" style="display:none"></label>
         </div>
         <p class="note" style="margin-top:6px">読み込みすると、今あるデータは読み込んだ内容に置き換わります。</p>
-        <p class="note" style="margin-top:6px">アプリの版：v96</p>
+        <p class="note" style="margin-top:6px">アプリの版：v97</p>
       </div>
     </div>
 
@@ -1624,11 +1624,16 @@ async function callAiParse(text, withImage, followup){
   };
   if(followup) payload.followup = followup;
   if(withImage && pendingImage){ payload.imageBase64 = pendingImage.base64; payload.imageMime = pendingImage.mime; }
-  const post = t => fetch(SUPABASE_URL + '/functions/v1/ai-parse', {
-    method: 'POST',
-    headers: { 'Content-Type':'application/json', 'Authorization':'Bearer ' + t, 'apikey': SUPABASE_ANON_KEY },
-    body: JSON.stringify(payload)
-  });
+  const post = t => {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 90000); // AIが固まっても90秒で諦めて失敗扱いにする
+    return fetch(SUPABASE_URL + '/functions/v1/ai-parse', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'Authorization':'Bearer ' + t, 'apikey': SUPABASE_ANON_KEY },
+      body: JSON.stringify(payload),
+      signal: ctl.signal
+    }).finally(() => clearTimeout(timer));
+  };
   let res = await post(token);
   if(res.status === 401){
     const t2 = await freshToken(true);
